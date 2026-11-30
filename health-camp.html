@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Community Health Screening Camp - CIT Gubbi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        teal: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            800: '#115e59',
+                            900: '#134e4a',
+                        },
+                        whatsapp: {
+                            500: '#25D366',
+                            600: '#128C7E',
+                            700: '#075E54',
+                        },
+                        navy: {
+                            800: '#1e293b',
+                            900: '#0f172a',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes slideInUp {
+            from { transform: translateY(24px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .animate-slide-up {
+            animation: slideInUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        @media print {
+            body > header, body > main {
+                display: none !important;
+            }
+            #modal-pass {
+                position: static !important;
+                display: block !important;
+                background: #ffffff !important;
+                padding: 0 !important;
+            }
+            #modal-pass button, #modal-pass a#whatsapp-direct-btn {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans flex flex-col min-h-screen">
+
+    <!-- Navigation Header -->
+    <header class="bg-navy-900 text-white sticky top-0 z-40 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Brand Logo -->
+                <div class="flex items-center space-x-3 cursor-pointer" onclick="navigateTo('home')">
+                    <div class="w-10 h-10 rounded-xl bg-teal-600 flex items-center justify-center text-white shadow-lg shadow-teal-600/30 p-1.5">
+                        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                            <rect x="15" y="6" width="6" height="24" rx="2" fill="white"/>
+                            <rect x="6" y="15" width="24" height="6" rx="2" fill="white"/>
+                            <circle cx="28" cy="8" r="4" fill="#2dd4bf"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-bold text-xl tracking-tight text-white">Health<span class="text-teal-400">Camp</span></span>
+                        <span class="block text-[10px] text-teal-200 uppercase tracking-widest font-semibold">Community Health Screening Camp</span>
+                    </div>
+                </div>
+
+                <!-- Desktop Navigation Links -->
+                <nav class="hidden md:flex space-x-1 items-center">
+                    <button onclick="navigateTo('home')" id="nav-home" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition-all text-teal-400 bg-white/10">
+                        <i data-lucide="home" class="w-4 h-4 inline mr-1.5"></i>Home
+                    </button>
+                    <button onclick="navigateTo('camps')" id="nav-camps" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition-all text-slate-300 hover:text-white hover:bg-white/5">
+                        <i data-lucide="calendar" class="w-4 h-4 inline mr-1.5"></i>Upcoming Camps
+                    </button>
+                    <button onclick="navigateTo('register')" id="nav-register" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition-all text-slate-300 hover:text-white hover:bg-white/5">
+                        <i data-lucide="user-plus" class="w-4 h-4 inline mr-1.5"></i>Register
+                    </button>
+                    <button onclick="navigateTo('admin')" id="nav-admin" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition-all text-slate-300 hover:text-white hover:bg-white/5">
+                        <i data-lucide="lock" id="nav-admin-icon" class="w-4 h-4 inline mr-1.5"></i>Owner Dashboard
+                    </button>
+                </nav>
+
+                <!-- WhatsApp Status Badge & Mobile Toggle -->
+                <div class="flex items-center space-x-3">
+                    <div class="hidden sm:flex items-center space-x-2 bg-whatsapp-700/80 border border-whatsapp-500/30 text-emerald-100 text-xs px-3 py-1.5 rounded-full">
+                        <i data-lucide="message-circle" class="w-3.5 h-3.5 text-whatsapp-500"></i>
+                        <span class="font-medium">WhatsApp Pass Ready</span>
+                    </div>
+                    <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Drawer -->
+        <div id="mobile-menu" class="hidden md:hidden bg-navy-800 border-t border-slate-700/50 px-4 pt-2 pb-4 space-y-1">
+            <button onclick="navigateTo('home')" class="w-full text-left px-3 py-2 rounded-lg text-base font-medium text-white hover:bg-white/10 flex items-center">
+                <i data-lucide="home" class="w-5 h-5 mr-3 text-teal-400"></i>Home
+            </button>
+            <button onclick="navigateTo('camps')" class="w-full text-left px-3 py-2 rounded-lg text-base font-medium text-slate-300 hover:text-white hover:bg-white/10 flex items-center">
+                <i data-lucide="calendar" class="w-5 h-5 mr-3 text-teal-400"></i>Upcoming Screening Camps
+            </button>
+            <button onclick="navigateTo('register')" class="w-full text-left px-3 py-2 rounded-lg text-base font-medium text-slate-300 hover:text-white hover:bg-white/10 flex items-center">
+                <i data-lucide="user-plus" class="w-5 h-5 mr-3 text-teal-400"></i>Register Participant
+            </button>
+            <button onclick="navigateTo('admin')" class="w-full text-left px-3 py-2 rounded-lg text-base font-medium text-slate-300 hover:text-white hover:bg-white/10 flex items-center">
+                <i data-lucide="lock" class="w-5 h-5 mr-3 text-teal-400"></i>Owner Dashboard
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Dynamic Section Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- ================= SECTION 1: HOME PAGE ================= -->
+        <section id="section-home" class="page-section space-y-10">
+            <div class="relative bg-gradient-to-br from-navy-900 via-teal-900 to-slate-900 text-white rounded-3xl p-8 sm:p-12 overflow-hidden shadow-xl border border-teal-500/20">
+                <div class="relative z-10 max-w-3xl">
+                    <div class="inline-flex items-center space-x-2 bg-teal-500/20 text-teal-300 text-xs font-semibold px-3 py-1 rounded-full mb-4 border border-teal-500/30">
+                        <i data-lucide="heart-pulse" class="w-3.5 h-3.5"></i>
+                        <span>CIT Gubbi • Nittur • CHC Gubbi</span>
+                    </div>
+                    <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight text-white mb-4">
+                        Community Health Screening Camp
+                    </h1>
+                    <p class="text-slate-200 text-base sm:text-lg mb-6 leading-relaxed">
+                        Book your screening slot for <span class="font-bold text-teal-300">CIT Gubbi, Nittur, and CHC Gubbi</span>. Receive an instant digital pass for the <span class="font-bold text-amber-300">11:00 AM - 01:00 PM</span> window directly on WhatsApp.
+                    </p>
+                    <div class="flex flex-wrap gap-4">
+                        <button onclick="selectCampAndRegister('camp-cit-gubbi')" class="bg-teal-600 hover:bg-teal-700 text-white px-6 py-3.5 rounded-xl font-bold shadow-lg shadow-teal-600/30 transition-all flex items-center">
+                            <i data-lucide="user-plus" class="w-5 h-5 mr-2"></i> Register Now
+                        </button>
+                        <button onclick="navigateTo('camps')" class="bg-slate-800/80 hover:bg-slate-800 text-slate-200 border border-slate-700 px-6 py-3.5 rounded-xl font-semibold transition-all flex items-center">
+                            <i data-lucide="search" class="w-5 h-5 mr-2"></i> View All Camps
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-3">
+                    <div class="w-12 h-12 bg-teal-50 text-teal-600 rounded-xl flex items-center justify-center">
+                        <i data-lucide="map-pin" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-800 text-lg">Local Camp Venues</h3>
+                    <p class="text-xs text-slate-500 leading-relaxed">Organized across CIT Campus Gubbi, Nittur, and Community Health Center (CHC) Gubbi.</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-3">
+                    <div class="w-12 h-12 bg-amber-50 text-amber-700 rounded-xl flex items-center justify-center">
+                        <i data-lucide="clock" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-800 text-lg">Slot: 11:00 AM - 01:00 PM</h3>
+                    <p class="text-xs text-slate-500 leading-relaxed">Structured screening windows to reduce waiting queues and streamline participant check-in.</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-3">
+                    <div class="w-12 h-12 bg-emerald-50 text-whatsapp-600 rounded-xl flex items-center justify-center">
+                        <i data-lucide="message-circle" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-800 text-lg">Instant WhatsApp Pass</h3>
+                    <p class="text-xs text-slate-500 leading-relaxed">Generates a unique token ID (`HC-GUBBI-XXX`) with a ready-to-send WhatsApp ticket.</p>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xl font-bold text-slate-800">Active Screening Camps</h2>
+                    <button onclick="navigateTo('camps')" class="text-teal-600 hover:text-teal-700 text-sm font-semibold flex items-center">
+                        View All <i data-lucide="arrow-right" class="w-4 h-4 ml-1"></i>
+                    </button>
+                </div>
+                <div id="home-featured-camps" class="grid md:grid-cols-3 gap-6"></div>
+            </div>
+        </section>
+
+        <!-- ================= SECTION 2: CAMPS DIRECTORY ================= -->
+        <section id="section-camps" class="page-section hidden space-y-6">
+            <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-800">Upcoming Screening Camps</h2>
+                        <p class="text-sm text-slate-500">Search by venue or filter by screening category</p>
+                    </div>
+                    <div class="relative min-w-[280px]">
+                        <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-3.5 text-slate-400"></i>
+                        <input type="text" id="camp-search-input" onkeyup="filterCamps()" placeholder="Search Gubbi, Nittur, Eye, General..."
+                            class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+                    <button onclick="setCampFilter('all')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-teal-600 text-white" data-filter="all">All Camps</button>
+                    <button onclick="setCampFilter('General')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200" data-filter="General">General Wellness</button>
+                    <button onclick="setCampFilter('Eye')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200" data-filter="Eye">Eye Care</button>
+                    <button onclick="setCampFilter('Screening')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200" data-filter="Screening">Health Screening</button>
+                </div>
+            </div>
+
+            <div id="camps-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </section>
+
+        <!-- ================= SECTION 3: PATIENT REGISTRATION FORM ================= -->
+        <section id="section-register" class="page-section hidden max-w-3xl mx-auto space-y-6">
+            <div class="bg-white rounded-3xl border border-slate-100 shadow-xl overflow-hidden">
+                <div class="bg-gradient-to-r from-navy-900 via-teal-900 to-slate-900 text-white p-6 sm:p-8">
+                    <div class="flex items-center space-x-3 mb-2">
+                        <div class="p-2 bg-teal-500/20 rounded-xl text-teal-300">
+                            <i data-lucide="clipboard-edit" class="w-6 h-6"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold">Patient & Participant Registration</h2>
+                    </div>
+                    <p class="text-slate-300 text-sm">Fill in your details below to receive your personal registration pass and WhatsApp ticket.</p>
+                </div>
+
+                <form id="registration-form" onsubmit="handleRegistrationSubmit(event)" class="p-6 sm:p-8 space-y-6">
+                    <div id="selected-camp-preview" class="p-4 bg-teal-50 border border-teal-200 rounded-2xl flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <i data-lucide="map-pin" class="w-6 h-6 text-teal-700"></i>
+                            <div>
+                                <span class="text-[10px] font-bold text-teal-800 uppercase tracking-wider">Selected Camp Venue</span>
+                                <div id="selected-camp-title" class="font-bold text-slate-800">Community Health & Wellness Screening Camp</div>
+                                <div id="selected-camp-location" class="text-xs text-slate-600">CIT Campus, NH 206, Gubbi, Tumkur</div>
+                            </div>
+                        </div>
+                        <button type="button" onclick="navigateTo('camps')" class="text-xs text-teal-800 hover:underline font-semibold">Change</button>
+                    </div>
+
+                    <input type="hidden" id="form-camp-id" name="campId">
+
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-600 mb-2">Full Name *</label>
+                            <input type="text" required id="reg-name" placeholder="Enter full name"
+                                class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-600 mb-2">WhatsApp Mobile Number *</label>
+                            <div class="relative">
+                                <span class="absolute left-3.5 top-2.5 text-sm font-semibold text-slate-500">+91</span>
+                                <input type="tel" required id="reg-mobile" pattern="[0-9]{10}" placeholder="9876543210" maxlength="10"
+                                    class="w-full pl-14 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-600 mb-2">Age *</label>
+                            <input type="number" required min="1" max="120" id="reg-age" placeholder="e.g. 28"
+                                class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-600 mb-2">Gender *</label>
+                            <select id="reg-gender" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-600 mb-2">Time Slot *</label>
+                            <select id="reg-slot" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                                <option value="11:00 AM - 01:00 PM" selected>11:00 AM - 01:00 PM</option>
+                                <option value="09:00 AM - 11:00 AM">09:00 AM - 11:00 AM</option>
+                                <option value="01:00 PM - 03:00 PM">01:00 PM - 03:00 PM</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-600 mb-2">Screening Type</label>
+                            <select id="reg-service" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                                <option value="General Health & Wellness Screening" selected>General Health & Wellness Screening</option>
+                                <option value="Eye Checkup & Vision Screening">Eye Checkup & Vision Screening</option>
+                                <option value="BP, Sugar & Preventive Checkup">BP, Sugar & Preventive Checkup</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-600 mb-2">Village / Ward / Address *</label>
+                        <textarea id="reg-address" required rows="2" placeholder="Enter village, ward, or locality..."
+                            class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full bg-whatsapp-600 hover:bg-whatsapp-700 text-white font-bold py-4 rounded-2xl shadow-lg shadow-whatsapp-600/20 transition-all flex items-center justify-center space-x-2 text-base">
+                        <i data-lucide="message-circle" class="w-5 h-5"></i>
+                        <span>Complete Registration & View Your Pass</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Personal Registration Card (Only visible to the current patient who just registered) -->
+            <div id="user-latest-dashboard" class="hidden bg-white rounded-3xl border border-teal-200 shadow-md p-6 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-teal-700">Your Personal Registration Pass</span>
+                        <h3 id="dash-name" class="text-lg font-bold text-slate-800"></h3>
+                    </div>
+                    <span id="dash-token" class="font-mono text-xs font-bold bg-teal-50 text-teal-800 px-3 py-1 rounded-full"></span>
+                </div>
+                <div class="grid sm:grid-cols-3 gap-3 text-xs">
+                    <div class="bg-slate-50 p-3 rounded-xl">
+                        <span class="text-slate-400 block">Your Contact</span>
+                        <span id="dash-contact" class="font-mono font-bold text-slate-800"></span>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-xl">
+                        <span class="text-slate-400 block">Slot</span>
+                        <span id="dash-slot" class="font-bold text-amber-700"></span>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-xl">
+                        <span class="text-slate-400 block">Venue</span>
+                        <span id="dash-venue" class="font-semibold text-slate-800"></span>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-3">
+                    <a id="dash-whatsapp-link" href="#" target="_blank" class="bg-whatsapp-600 hover:bg-whatsapp-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl inline-flex items-center">
+                        <i data-lucide="message-circle" class="w-4 h-4 mr-1.5"></i> Send WhatsApp Ticket
+                    </a>
+                    <button onclick="reopenLastPassModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl">
+                        View Printable Pass
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= SECTION 4: OWNER-ONLY DASHBOARD ================= -->
+        <section id="section-admin" class="page-section hidden space-y-6">
+            <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center space-x-2 text-xs font-bold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-full mb-1">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                        <span>Verified Owner: gagantgagant762@gmail.com • +91 6366007533</span>
+                    </div>
+                    <h2 class="text-xl font-bold text-slate-800">Owner Patient Registry & Contact Dashboard</h2>
+                    <p class="text-xs text-slate-500">All registered patient contact details and camp records are visible exclusively to the owner.</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="exportToCSV()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl flex items-center">
+                        <i data-lucide="download" class="w-3.5 h-3.5 mr-1.5"></i> Export CSV
+                    </button>
+                    <button onclick="notifyOwnerWhatsApp()" class="px-3.5 py-2 bg-whatsapp-600 hover:bg-whatsapp-700 text-white text-xs font-bold rounded-xl flex items-center">
+                        <i data-lucide="message-circle" class="w-3.5 h-3.5 mr-1.5"></i> Send Summary to Owner
+                    </button>
+                    <button onclick="lockOwnerDashboard()" class="px-3.5 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold rounded-xl flex items-center">
+                        <i data-lucide="lock" class="w-3.5 h-3.5 mr-1.5"></i> Lock View
+                    </button>
+                    <button onclick="clearAllRecords()" class="px-3.5 py-2 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold rounded-xl flex items-center">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5 mr-1.5"></i> Reset
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
+                <div class="p-4 border-b border-slate-100 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Registered Patients (<span id="owner-total-count">0</span>)</span>
+                    <input type="text" id="admin-search-input" onkeyup="filterAdminRecords()" placeholder="Search patient name, phone, address, or token..."
+                        class="px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-teal-500 w-full sm:w-72">
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="text-[11px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100 bg-slate-50/50">
+                                <th class="p-4">Token ID</th>
+                                <th class="p-4">Patient Name & Info</th>
+                                <th class="p-4">Contact & Address</th>
+                                <th class="p-4">Camp Venue & Service</th>
+                                <th class="p-4">Slot & Registered Time</th>
+                                <th class="p-4 text-right">Direct Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-records-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
+                    </table>
+                </div>
+
+                <div id="empty-records-msg" class="p-12 text-center text-slate-400 hidden">
+                    <i data-lucide="folder-open" class="w-10 h-10 mx-auto mb-2 opacity-60"></i>
+                    <p id="empty-records-text" class="text-sm font-medium">No patient registrations recorded yet.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ================= OWNER VERIFICATION LOGIN MODAL ================= -->
+    <div id="modal-owner-login" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-100 animate-slide-up">
+            <div class="bg-navy-900 text-white p-6 flex items-center justify-between">
+                <div class="flex items-center space-x-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-teal-600 flex items-center justify-center">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold">Owner Verification</h3>
+                        <p class="text-[11px] text-slate-300">Restricted to Site Owner Only</p>
+                    </div>
+                </div>
+                <button onclick="closeOwnerLoginModal()" class="text-slate-400 hover:text-white p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="verifyOwnerCredentials(event)" class="p-6 space-y-4">
+                <p class="text-xs text-slate-500">Enter the registered Owner Email and Owner Mobile Number to view all patient registrations and contact records.</p>
+                <div>
+                    <label class="block text-xs font-semibold uppercase text-slate-600 mb-1.5">Owner Email *</label>
+                    <input type="email" required id="owner-email-input" placeholder="Enter owner email"
+                        class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase text-slate-600 mb-1.5">Owner Mobile Number *</label>
+                    <input type="tel" required id="owner-phone-input" placeholder="10-digit owner mobile" maxlength="10"
+                        class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-teal-500">
+                </div>
+                <p id="owner-login-error" class="text-xs text-red-600 font-semibold hidden">Invalid Owner Email or Mobile Number.</p>
+                <button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 rounded-xl shadow-md transition-all text-sm">
+                    Unlock Owner Dashboard
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= REGISTRATION PASS MODAL ================= -->
+    <div id="modal-pass" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-100 animate-slide-up">
+            <div class="bg-whatsapp-600 text-white p-6 text-center relative">
+                <button onclick="closePassModal()" class="absolute right-4 top-4 text-whatsapp-100 hover:text-white p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+                <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2 text-white">
+                    <i data-lucide="check-circle" class="w-8 h-8"></i>
+                </div>
+                <h3 class="text-xl font-bold">Registration Confirmed!</h3>
+                <p class="text-xs text-whatsapp-100">Community Health Screening Camp Pass</p>
+            </div>
+
+            <div class="p-6 space-y-4">
+                <div class="bg-slate-50 p-4 rounded-2xl border border-dashed border-slate-300 space-y-3">
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="text-slate-500 font-semibold">TOKEN ID</span>
+                        <span id="pass-reg-id" class="font-mono font-bold text-teal-700 text-sm"></span>
+                    </div>
+                    <hr class="border-slate-200">
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div>
+                            <span class="text-slate-400 block text-[10px] uppercase font-semibold">Name</span>
+                            <span id="pass-patient-name" class="font-bold text-slate-800"></span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block text-[10px] uppercase font-semibold">WhatsApp Mobile</span>
+                            <span id="pass-patient-mobile" class="font-mono font-bold text-slate-800"></span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block text-[10px] uppercase font-semibold">Time Slot</span>
+                            <span id="pass-patient-slot" class="font-bold text-amber-700"></span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block text-[10px] uppercase font-semibold">Age / Gender</span>
+                            <span id="pass-patient-meta" class="font-medium text-slate-800"></span>
+                        </div>
+                    </div>
+                    <hr class="border-slate-200">
+                    <div>
+                        <span class="text-slate-400 block text-[10px] uppercase font-semibold">Venue & Address</span>
+                        <span id="pass-camp-name" class="font-bold text-slate-800 text-xs block"></span>
+                        <span id="pass-patient-address" class="text-slate-500 text-[11px] block mt-0.5"></span>
+                    </div>
+                </div>
+
+                <a id="whatsapp-direct-btn" href="#" target="_blank" class="w-full bg-whatsapp-600 hover:bg-whatsapp-700 text-white font-bold py-3.5 px-4 rounded-2xl shadow-lg shadow-whatsapp-600/30 transition-all flex items-center justify-center space-x-2 text-sm">
+                    <i data-lucide="message-circle" class="w-5 h-5"></i>
+                    <span>Send WhatsApp Ticket to Phone</span>
+                </a>
+
+                <div class="flex space-x-3 pt-1">
+                    <button onclick="window.print()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2.5 rounded-xl flex items-center justify-center">
+                        <i data-lucide="printer" class="w-3.5 h-3.5 mr-1.5"></i> Print Ticket
+                    </button>
+                    <button onclick="closePassModal()" class="flex-1 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold py-2.5 rounded-xl">
+                        Done
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const OWNER_EMAIL = 'gagantgagant762@gmail.com';
+        const OWNER_PHONE = '6366007533';
+        let isOwnerUnlocked = sessionStorage.getItem('healthcamp_owner_unlocked') === 'true';
+        let lastRegisteredRecord = null;
+
+        const HEALTH_CAMPS = [
+            {
+                id: 'camp-cit-gubbi',
+                title: 'General Health & Wellness Screening Camp',
+                category: 'General',
+                doctors: 'Dr. S. Prashanth (MBBS), Medical Screening Team',
+                date: 'Nov 25, 2026',
+                time: '11:00 AM - 01:00 PM',
+                location: 'CIT Campus, NH 206, B.H. Road, Gubbi, Tumkur',
+                services: ['General Physician Checkup', 'BP & Blood Sugar Screening', 'Preventive Health Advice']
+            },
+            {
+                id: 'camp-eye-nittur',
+                title: 'Rural Eye Care & Vision Screening Drive',
+                category: 'Eye',
+                doctors: 'Dr. R. Netravati (Ophthalmology), Vision Team',
+                date: 'Dec 02, 2026',
+                time: '11:00 AM - 01:00 PM',
+                location: 'Government Higher Primary School Grounds, Nittur, Gubbi Taluk',
+                services: ['Vision Testing', 'Eye Screening', 'Follow-up Guidance']
+            },
+            {
+                id: 'camp-wellness-gubbi',
+                title: 'Community Health Center Screening Camp',
+                category: 'Screening',
+                doctors: 'Dr. H. Lingesh (General Medicine), Health Desk',
+                date: 'Dec 09, 2026',
+                time: '11:00 AM - 01:00 PM',
+                location: 'Community Health Center (CHC), Gubbi Town',
+                services: ['Routine Health Screening', 'Vitals Check', 'Wellness Consultation']
+            }
+        ];
+
+        let state = {
+            registrations: [],
+            selectedCampId: 'camp-cit-gubbi',
+            activeFilter: 'all'
+        };
+
+        window.onload = function () {
+            lucide.createIcons();
+            loadStoredData();
+            renderFeaturedCamps();
+            renderCampsGrid();
+            setSelectedCamp('camp-cit-gubbi');
+            updateOwnerNavBadge();
+        };
+
+        function updateOwnerNavBadge() {
+            const icon = document.getElementById('nav-admin-icon');
+            if (icon) {
+                icon.setAttribute('data-lucide', isOwnerUnlocked ? 'shield-check' : 'lock');
+                lucide.createIcons();
+            }
+        }
+
+        function openOwnerLoginModal() {
+            document.getElementById('owner-login-error').classList.add('hidden');
+            document.getElementById('modal-owner-login').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeOwnerLoginModal() {
+            document.getElementById('modal-owner-login').classList.add('hidden');
+        }
+
+        function verifyOwnerCredentials(event) {
+            event.preventDefault();
+            const enteredEmail = document.getElementById('owner-email-input').value.trim().toLowerCase();
+            const enteredPhone = document.getElementById('owner-phone-input').value.replace(/\D/g, '');
+
+            if (enteredEmail === OWNER_EMAIL.toLowerCase() && enteredPhone === OWNER_PHONE) {
+                isOwnerUnlocked = true;
+                sessionStorage.setItem('healthcamp_owner_unlocked', 'true');
+                closeOwnerLoginModal();
+                updateOwnerNavBadge();
+                navigateTo('admin');
+            } else {
+                document.getElementById('owner-login-error').classList.remove('hidden');
+            }
+        }
+
+        function lockOwnerDashboard() {
+            isOwnerUnlocked = false;
+            sessionStorage.removeItem('healthcamp_owner_unlocked');
+            updateOwnerNavBadge();
+            navigateTo('home');
+        }
+
+        function navigateTo(sectionId) {
+            if (sectionId === 'admin' && !isOwnerUnlocked) {
+                openOwnerLoginModal();
+                return;
+            }
+
+            document.querySelectorAll('.page-section').forEach(sec => sec.classList.add('hidden'));
+            const target = document.getElementById('section-' + sectionId);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-teal-400', 'bg-white/10');
+                btn.classList.add('text-slate-300');
+            });
+            const activeBtn = document.getElementById('nav-' + sectionId);
+            if (activeBtn) {
+                activeBtn.classList.add('text-teal-400', 'bg-white/10');
+                activeBtn.classList.remove('text-slate-300');
+            }
+
+            if (sectionId === 'admin' && isOwnerUnlocked) {
+                renderAdminRecords();
+            }
+
+            document.getElementById('mobile-menu').classList.add('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+
+        function renderFeaturedCamps() {
+            const container = document.getElementById('home-featured-camps');
+            container.innerHTML = HEALTH_CAMPS.map(camp => `
+                <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+                    <div class="space-y-3">
+                        <span class="inline-block px-2.5 py-1 rounded-md text-[11px] font-bold bg-teal-50 text-teal-700 uppercase">${camp.category}</span>
+                        <h3 class="font-bold text-slate-800 text-base leading-snug">${camp.title}</h3>
+                        <p class="text-xs text-slate-500 flex items-start"><i data-lucide="map-pin" class="w-3.5 h-3.5 mr-1 text-teal-600 shrink-0 mt-0.5"></i> ${camp.location}</p>
+                        <p class="text-xs text-slate-600 font-bold flex items-center"><i data-lucide="clock" class="w-3.5 h-3.5 mr-1 text-amber-700"></i> ${camp.time}</p>
+                    </div>
+                    <button onclick="selectCampAndRegister('${camp.id}')" class="mt-6 w-full bg-whatsapp-600 hover:bg-whatsapp-700 text-white text-xs font-bold py-2.5 rounded-xl transition-all flex items-center justify-center">
+                        <i data-lucide="message-circle" class="w-4 h-4 mr-1.5"></i> Register for Camp
+                    </button>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function renderCampsGrid(filteredList = HEALTH_CAMPS) {
+            const container = document.getElementById('camps-grid');
+            if (filteredList.length === 0) {
+                container.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400">No screening camps found.</div>`;
+                return;
+            }
+
+            container.innerHTML = filteredList.map(camp => `
+                <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm hover:shadow-md transition-all space-y-4 flex flex-col justify-between">
+                    <div class="space-y-3">
+                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-teal-50 text-teal-700 inline-block">${camp.category}</span>
+                        <h3 class="font-bold text-slate-800 text-lg leading-snug">${camp.title}</h3>
+                        <div class="space-y-1.5 text-xs text-slate-600 pt-2 border-t border-slate-100">
+                            <div><strong>Team:</strong> ${camp.doctors}</div>
+                            <div><strong>Slot:</strong> <span class="font-bold text-amber-700">${camp.time}</span></div>
+                            <div><strong>Venue:</strong> ${camp.location}</div>
+                        </div>
+                    </div>
+                    <button onclick="selectCampAndRegister('${camp.id}')" class="w-full bg-whatsapp-600 hover:bg-whatsapp-700 text-white font-bold py-3 rounded-xl shadow-md text-xs transition-all flex items-center justify-center">
+                        <i data-lucide="user-plus" class="w-4 h-4 mr-1.5"></i> Select & Register
+                    </button>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function filterCamps() {
+            const query = document.getElementById('camp-search-input').value.toLowerCase();
+            const filtered = HEALTH_CAMPS.filter(camp => {
+                const matchesCategory = state.activeFilter === 'all' || camp.category === state.activeFilter;
+                const matchesQuery = camp.title.toLowerCase().includes(query) || camp.location.toLowerCase().includes(query);
+                return matchesCategory && matchesQuery;
+            });
+            renderCampsGrid(filtered);
+        }
+
+        function setCampFilter(category) {
+            state.activeFilter = category;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.dataset.filter === category) {
+                    btn.classList.add('bg-teal-600', 'text-white');
+                    btn.classList.remove('bg-slate-100', 'text-slate-600');
+                } else {
+                    btn.classList.remove('bg-teal-600', 'text-white');
+                    btn.classList.add('bg-slate-100', 'text-slate-600');
+                }
+            });
+            filterCamps();
+        }
+
+        function selectCampAndRegister(campId) {
+            setSelectedCamp(campId);
+            navigateTo('register');
+        }
+
+        function setSelectedCamp(campId) {
+            state.selectedCampId = campId;
+            const camp = HEALTH_CAMPS.find(c => c.id === campId) || HEALTH_CAMPS[0];
+            document.getElementById('selected-camp-title').innerText = camp.title;
+            document.getElementById('selected-camp-location').innerText = camp.location;
+            document.getElementById('form-camp-id').value = camp.id;
+        }
+
+        function handleRegistrationSubmit(event) {
+            event.preventDefault();
+
+            const name = document.getElementById('reg-name').value.trim();
+            const mobile = document.getElementById('reg-mobile').value.replace(/\D/g, '');
+            const age = document.getElementById('reg-age').value;
+            const gender = document.getElementById('reg-gender').value;
+            const slot = document.getElementById('reg-slot').value;
+            const service = document.getElementById('reg-service').value;
+            const address = document.getElementById('reg-address').value.trim();
+            const campId = document.getElementById('form-camp-id').value || state.selectedCampId;
+            const camp = HEALTH_CAMPS.find(c => c.id === campId) || HEALTH_CAMPS[0];
+
+            if (mobile.length !== 10) {
+                alert('Please enter a valid 10-digit mobile number.');
+                return;
+            }
+
+            const duplicate = state.registrations.find(
+                r => r.mobile === mobile && r.campTitle === camp.title && r.slot === slot
+            );
+            if (duplicate) {
+                alert(`Mobile +91 ${mobile} is already registered for this slot (Token: ${duplicate.regId}).`);
+                return;
+            }
+
+            const regId = 'HC-GUBBI-' + Math.floor(100 + Math.random() * 900);
+            const record = {
+                regId,
+                name,
+                mobile,
+                age,
+                gender,
+                slot,
+                service,
+                address,
+                campTitle: camp.title,
+                campLocation: camp.location,
+                timestamp: new Date().toLocaleString()
+            };
+
+            state.registrations.unshift(record);
+            saveStoredData();
+            lastRegisteredRecord = record;
+
+            updateUserLatestDashboard(record);
+            openPassModal(record);
+            if (isOwnerUnlocked) {
+                renderAdminRecords();
+            }
+            document.getElementById('registration-form').reset();
+            setSelectedCamp(camp.id);
+        }
+
+        function updateUserLatestDashboard(record) {
+            const box = document.getElementById('user-latest-dashboard');
+            box.classList.remove('hidden');
+            document.getElementById('dash-name').innerText = record.name;
+            document.getElementById('dash-token').innerText = record.regId;
+            document.getElementById('dash-contact').innerText = `+91 ${record.mobile} • ${record.address}`;
+            document.getElementById('dash-slot').innerText = record.slot;
+            document.getElementById('dash-venue').innerText = record.campLocation;
+            document.getElementById('dash-whatsapp-link').href = buildWhatsAppURL(record.mobile, record);
+            lucide.createIcons();
+        }
+
+        function reopenLastPassModal() {
+            if (lastRegisteredRecord) {
+                openPassModal(lastRegisteredRecord);
+            }
+        }
+
+        function buildWhatsAppURL(mobileNumber, record) {
+            const cleanMobile = mobileNumber.replace(/\D/g, '');
+            const fullMobile = cleanMobile.length === 10 ? '91' + cleanMobile : cleanMobile;
+
+            const textMessage =
+`🏥 *COMMUNITY HEALTH SCREENING CAMP PASS*
+
+Hello *${record.name}*, your registration is confirmed!
+
+🎟️ *Token ID:* ${record.regId}
+📍 *Venue:* ${record.campLocation}
+⏰ *Time Slot:* ${record.slot}
+🩺 *Screening:* ${record.service}
+👤 *Details:* ${record.age} Yrs / ${record.gender}
+
+_Please show this pass at the registration desk._`;
+
+            return `https://wa.me/${fullMobile}?text=${encodeURIComponent(textMessage)}`;
+        }
+
+        function notifyOwnerWhatsApp() {
+            if (!isOwnerUnlocked) return;
+            const total = state.registrations.length;
+            const latest = state.registrations[0];
+            const summaryText = latest
+                ? `📋 *OWNER CAMP REPORT (${OWNER_EMAIL})*\nTotal Registered Patients: *${total}*\nLatest Entry: *${latest.name}* (+91 ${latest.mobile}) - Token *${latest.regId}* at ${latest.campLocation} (${latest.slot}).`
+                : `📋 *OWNER CAMP REPORT*\nNo patient registrations recorded yet.`;
+            window.open(`https://wa.me/91${OWNER_PHONE}?text=${encodeURIComponent(summaryText)}`, '_blank');
+        }
+
+        function openPassModal(record) {
+            document.getElementById('pass-reg-id').innerText = record.regId;
+            document.getElementById('pass-patient-name').innerText = record.name;
+            document.getElementById('pass-patient-mobile').innerText = '+91 ' + record.mobile;
+            document.getElementById('pass-patient-meta').innerText = `${record.age} Yrs / ${record.gender}`;
+            document.getElementById('pass-patient-slot').innerText = record.slot;
+            document.getElementById('pass-camp-name').innerText = record.campLocation;
+            document.getElementById('pass-patient-address').innerText = `Address: ${record.address} | ${record.service}`;
+            document.getElementById('whatsapp-direct-btn').href = buildWhatsAppURL(record.mobile, record);
+            document.getElementById('modal-pass').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closePassModal() {
+            document.getElementById('modal-pass').classList.add('hidden');
+        }
+
+        function renderAdminRecords(records = state.registrations) {
+            if (!isOwnerUnlocked) return;
+
+            const tbody = document.getElementById('admin-records-tbody');
+            const emptyMsg = document.getElementById('empty-records-msg');
+            document.getElementById('owner-total-count').innerText = records.length;
+
+            if (records.length === 0) {
+                tbody.innerHTML = '';
+                emptyMsg.classList.remove('hidden');
+                return;
+            }
+
+            emptyMsg.classList.add('hidden');
+            tbody.innerHTML = records.map(rec => {
+                const waUrl = buildWhatsAppURL(rec.mobile, rec);
+                return `
+                    <tr class="hover:bg-slate-50 transition-all align-top">
+                        <td class="p-4 font-mono font-bold text-teal-700">${rec.regId}</td>
+                        <td class="p-4">
+                            <div class="font-bold text-slate-800">${rec.name}</div>
+                            <div class="text-[11px] text-slate-500">${rec.age} Yrs • ${rec.gender}</div>
+                        </td>
+                        <td class="p-4">
+                            <div class="font-mono font-semibold text-slate-800">+91 ${rec.mobile}</div>
+                            <div class="text-[11px] text-slate-600 max-w-[210px]">${rec.address}</div>
+                        </td>
+                        <td class="p-4">
+                            <div class="font-semibold text-slate-700 max-w-[220px]">${rec.campLocation}</div>
+                            <div class="text-[11px] text-teal-700 font-medium">${rec.service}</div>
+                        </td>
+                        <td class="p-4">
+                            <div class="font-bold text-amber-700">${rec.slot}</div>
+                            <div class="text-[11px] text-slate-400">${rec.timestamp}</div>
+                        </td>
+                        <td class="p-4 text-right">
+                            <a href="${waUrl}" target="_blank" class="inline-flex items-center px-3 py-1.5 bg-whatsapp-600 hover:bg-whatsapp-700 text-white rounded-lg text-xs font-bold transition-all shadow-sm">
+                                <i data-lucide="message-circle" class="w-3.5 h-3.5 mr-1"></i> WhatsApp
+                            </a>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function filterAdminRecords() {
+            if (!isOwnerUnlocked) return;
+            const query = document.getElementById('admin-search-input').value.toLowerCase();
+            const filtered = state.registrations.filter(r =>
+                r.name.toLowerCase().includes(query) ||
+                r.mobile.includes(query) ||
+                r.address.toLowerCase().includes(query) ||
+                r.regId.toLowerCase().includes(query)
+            );
+            renderAdminRecords(filtered);
+        }
+
+        function saveStoredData() {
+            localStorage.setItem('gubbi_health_camp_registrations', JSON.stringify(state.registrations));
+        }
+
+        function loadStoredData() {
+            const stored = localStorage.getItem('gubbi_health_camp_registrations');
+            if (stored) {
+                state.registrations = JSON.parse(stored);
+            } else {
+                state.registrations = [{
+                    regId: 'HC-GUBBI-101',
+                    name: 'Ramesh Kumar',
+                    mobile: '9876543210',
+                    age: '32',
+                    gender: 'Male',
+                    slot: '11:00 AM - 01:00 PM',
+                    service: 'General Health & Wellness Screening',
+                    address: 'Gubbi Town, Tumkur District',
+                    campTitle: 'General Health & Wellness Screening Camp',
+                    campLocation: 'CIT Campus, NH 206, B.H. Road, Gubbi, Tumkur',
+                    timestamp: new Date().toLocaleString()
+                }];
+            }
+        }
+
+        function exportToCSV() {
+            if (!isOwnerUnlocked) {
+                openOwnerLoginModal();
+                return;
+            }
+            if (state.registrations.length === 0) return alert('No records to export.');
+            const headers = ["Token ID", "Name", "Mobile", "Age", "Gender", "Address", "Screening Type", "Slot", "Venue", "Timestamp"];
+            const rows = state.registrations.map(r => [
+                `"${r.regId}"`, `"${r.name}"`, `"+91 ${r.mobile}"`, `"${r.age}"`,
+                `"${r.gender}"`, `"${r.address}"`, `"${r.service}"`, `"${r.slot}"`,
+                `"${r.campLocation}"`, `"${r.timestamp}"`
+            ]);
+            const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map(e => e.join(","))].join("\n");
+            const link = document.createElement("a");
+            link.href = encodeURI(csvContent);
+            link.download = "Community_Health_Screening_Camp_Registrations.csv";
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function clearAllRecords() {
+            if (!isOwnerUnlocked) {
+                openOwnerLoginModal();
+                return;
+            }
+            if (confirm("Reset registration records back to default sample data?")) {
+                localStorage.removeItem('gubbi_health_camp_registrations');
+                loadStoredData();
+                renderAdminRecords();
+            }
+        }
+    </script>
+</body>
+</html>
