@@ -1,0 +1,32 @@
+const N8N_REGISTER_WEBHOOK_URL = 'https://gagan-healthcamp.app.n8n.cloud/webhook/health-camp-register';
+
+async function sendRegistrationToN8n(record) {
+    if (!N8N_REGISTER_WEBHOOK_URL) return;
+
+    try {
+        await fetch(N8N_REGISTER_WEBHOOK_URL, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                ownerEmail: typeof OWNER_EMAIL !== 'undefined' ? OWNER_EMAIL : 'gagantgagant762@gmail.com',
+                ownerPhone: typeof OWNER_PHONE !== 'undefined' ? OWNER_PHONE : '6366007533',
+                tokenId: record.regId,
+                name: record.name,
+                mobile: record.mobile,
+                age: record.age,
+                gender: record.gender,
+                slot: record.slot,
+                service: record.service,
+                address: record.address,
+                campTitle: record.campTitle,
+                campLocation: record.campLocation,
+                registeredAt: record.timestamp,
+                source: window.location.href
+            })
+        });
+    } catch (err) {
+        console.warn('n8n registration webhook failed:', err);
+    }
+}
