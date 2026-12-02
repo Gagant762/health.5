@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Community Health Screening Camp Scheduler — Gubbi</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #14202b;
+      --muted: #556575;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --whatsapp: #16a34a;
+      --whatsapp-dark: #15803d;
+      --border: #dbe3ec;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f766e, #134e4a);
+      color: #ffffff;
+      padding: 24px 16px;
+      text-align: center;
+    }
+
+    header h1 { margin: 0 0 6px; font-size: 1.5rem; }
+    header p { margin: 0; font-size: 0.95rem; opacity: 0.92; }
+
+    .container {
+      max-width: 1020px;
+      margin: 24px auto;
+      padding: 0 16px 48px;
+      display: grid;
+      gap: 24px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .panel h2 { margin: 0 0 14px; font-size: 1.15rem; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      display: grid;
+      gap: 4px;
+    }
+
+    input, select, button {
+      font: inherit;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    input, select {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      width: 100%;
+    }
+
+    button {
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover { background: var(--primary-dark); }
+
+    .btn-secondary {
+      background: #334155;
+    }
+
+    .btn-secondary:hover {
+      background: #1e293b;
+    }
+
+    .camps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .camp-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      background: #fafcfd;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .camp-date {
+      display: inline-block;
+      background: #e6f4f1;
+      color: var(--primary-dark);
+      font-weight: 600;
+      font-size: 0.82rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .camp-card h3 { margin: 0 0 6px; font-size: 1rem; }
+    .camp-meta { font-size: 0.88rem; color: var(--muted); margin: 3px 0; }
+
+    .token-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .controls select { flex: 1 1 280px; }
+
+    .members-list { display: grid; gap: 10px; }
+
+    .member-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+    }
+
+    .member-sub {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .badge-sent {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .wa-btn {
+      display: inline-block;
+      text-decoration: none;
+      background: var(--whatsapp);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+
+    .wa-btn:hover { background: var(--whatsapp-dark); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Community Health Screening Camp Scheduler</h1>
+    <p>Gubbi &amp; Tumakuru Upcoming Camps, Member Registration &amp; WhatsApp Reminders</p>
+  </header>
+
+  <main class="container">
+    <section class="panel">
+      <h2>Upcoming Health Screening Camps</h2>
+      <div id="camps-container" class="camps-grid"></div>
+    </section>
+
+    <div class="two-col">
+      <section class="panel">
+        <h2>Add Upcoming Camp</h2>
+        <form id="add-camp-form" class="form-grid">
+          <label>Camp Title
+            <input type="text" id="new-camp-title" placeholder="e.g., General BP & Sugar Camp" required />
+          </label>
+          <label>Date
+            <input type="date" id="new-camp-date" value="2026-12-03" required />
+          </label>
+          <label>Time
+            <input type="text" id="new-camp-time" value="09:30 AM – 01:30 PM" required />
+          </label>
+          <label>Venue / Location
+            <input type="text" id="new-camp-location" placeholder="e.g., Government Hospital, Gubbi" required />
+          </label>
+          <label>Services (comma-separated)
+            <input type="text" id="new-camp-services" value="BP Check, Blood Sugar, General Consultation" required />
+          </label>
+          <button type="submit">Add Upcoming Camp</button>
+        </form>
+      </section>
+
+      <section class="panel">
+        <h2>Register for Upcoming Camp</h2>
+        <form id="register-form" class="form-grid">
+          <label>Select Upcoming Camp
+            <select id="reg-camp-select"></select>
+          </label>
+          <label>Full Name
+            <input type="text" id="reg-name" placeholder="Enter member or patient name" required />
+          </label>
+          <label>Mobile Number (10 digits)
+            <input type="tel" id="reg-mobile" placeholder="e.g., 7795046085" required />
+          </label>
+          <label>Preferred Time Slot
+            <select id="reg-slot">
+              <option value="09:30 AM – 11:00 AM">09:30 AM – 11:00 AM</option>
+              <option value="11:00 AM – 01:30 PM">11:00 AM – 01:30 PM</option>
+              <option value="12:00 PM – 02:00 PM">12:00 PM – 02:00 PM</option>
+            </select>
+          </label>
+          <button type="submit">Confirm Registration &amp; Get Token</button>
+        </form>
+        <div id="token-confirmation" class="token-box"></div>
+      </section>
+    </div>
+
+    <section class="panel" id="camp-reminders">
+      <h2>Gubbi Contacts &amp; Registered Members (<span id="member-count">0</span>)</h2>
+      <div class="controls">
+        <select id="reminder-camp-select" aria-label="Select camp for WhatsApp reminders"></select>
+        <button type="button" id="copy-all-reminders-btn">Copy All Messages</button>
+        <button type="button" id="reset-data-btn" class="btn-secondary">Reset Saved Data</button>
+      </div>
+      <div id="reminder-members-list" class="members-list"></div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_CAMPS_KEY = "hcs_gubbi_camps_v1";
+    const STORAGE_MEMBERS_KEY = "hcs_gubbi_members_v1";
+
+    const defaultCamps = [
+      {
+        id: "HC-GUBBI-201",
+        title: "Disability & Rehabilitation Screening Camp",
+        date: "2026-12-03",
+        time: "09:30 AM – 01:30 PM",
+        location: "Taluk Health Center, Gubbi",
+        services: ["General Screening", "Physiotherapy Check", "BP & Sugar"]
+      },
+      {
+        id: "HC-GUBBI-202",
+        title: "Universal Health & Preventive Checkup Camp",
+        date: "2026-12-12",
+        time: "09:30 AM – 01:30 PM",
+        location: "Government Hospital, Gubbi",
+        services: ["BP Check", "Blood Sugar", "General Consultation"]
+      },
+      {
+        id: "HC-GUBBI-203",
+        title: "Women & Preventive Health Screening Camp",
+        date: "2027-01-09",
+        time: "09:30 AM – 01:30 PM",
+        location: "Primary Health Center, Nittur (Gubbi)",
+        services: ["Preventive Screening", "Anemia & Sugar Check", "Doctor Consultation"]
+      },
+      {
+        id: "HC-GUBBI-204",
+        title: "Senior Citizen Eye & Chronic Care Camp",
+        date: "2027-01-23",
+        time: "10:00 AM – 02:00 PM",
+        location: "Community Hall, Gubbi Taluk",
+        services: ["Vision Screening", "BP & Blood Sugar", "Medication Guidance"]
+      },
+      {
+        id: "HC-GUBBI-205",
+        title: "Skin & Community Health Awareness Camp",
+        date: "2027-01-30",
+        time: "09:30 AM – 01:30 PM",
+        location: "Government School Campus, Chelur (Gubbi)",
+        services: ["Skin & General Checkup", "BP & Sugar", "Health Counseling"]
+      }
+    ];
+
+    const defaultMembers = [
+      { tokenId: "HCS-101", name: "Shashi", mobile: "7795046085", slot: "09:30 AM – 11:00 AM", sent: false },
+      { tokenId: "HCS-102", name: "Jashwanth", mobile: "6363723106", slot: "09:30 AM – 11:00 AM", sent: false },
+      { tokenId: "HCS-103", name: "Huli Savkar", mobile: "8431045409", slot: "09:30 AM – 11:00 AM", sent: false },
+      { tokenId: "HCS-104", name: "Eshwar", mobile: "8296588827", slot: "09:30 AM – 11:00 AM", sent: false },
+      { tokenId: "HCS-105", name: "Nishanth", mobile: "8217359107", slot: "09:30 AM – 11:00 AM", sent: false },
+      { tokenId: "HCS-106", name: "Ayesha Banu", mobile: "8861559218", slot: "09:30 AM – 11:00 AM", sent: false },
+      { tokenId: "HCS-107", name: "Deepika", mobile: "7795861443", slot: "09:30 AM – 11:00 AM", sent: false },
+      { tokenId: "HCS-108", name: "Ranjitha", mobile: "9964699601", slot: "09:30 AM – 11:00 AM", sent: false },
+      { tokenId: "HCS-109", name: "Varsha", mobile: "8549885709", slot: "11:00 AM – 01:30 PM", sent: false },
+      { tokenId: "HCS-110", name: "Jevan", mobile: "9148912698", slot: "11:00 AM – 01:30 PM", sent: false },
+      { tokenId: "HCS-111", name: "Pavan", mobile: "9035511764", slot: "11:00 AM – 01:30 PM", sent: false },
+      { tokenId: "HCS-112", name: "Rahul", mobile: "8904783462", slot: "11:00 AM – 01:30 PM", sent: false },
+      { tokenId: "HCS-113", name: "Rishikesh", mobile: "8183849205", slot: "11:00 AM – 01:30 PM", sent: false },
+      { tokenId: "HCS-114", name: "Danesh", mobile: "8792548801", slot: "11:00 AM – 01:30 PM", sent: false },
+      { tokenId: "HCS-115", name: "Kaishish", mobile: "8951702575", slot: "11:00 AM – 01:30 PM", sent: false },
+      { tokenId: "HCS-116", name: "Bharam Gowd", mobile: "7676286667", slot: "11:00 AM – 01:30 PM", sent: false },
+      { tokenId: "HCS-117", name: "Sunil Sir", mobile: "9986643657", slot: "09:30 AM – 11:00 AM", sent: false },
+      { tokenId: "HCS-118", name: "Deepika Mam", mobile: "9535501501", slot: "09:30 AM – 11:00 AM", sent: false }
+    ];
+
+    let camps = JSON.parse(localStorage.getItem(STORAGE_CAMPS_KEY)) || [...defaultCamps];
+    let members = JSON.parse(localStorage.getItem(STORAGE_MEMBERS_KEY)) || [...defaultMembers];
+
+    function saveState() {
+      localStorage.setItem(STORAGE_CAMPS_KEY, JSON.stringify(camps));
+      localStorage.setItem(STORAGE_MEMBERS_KEY, JSON.stringify(members));
+    }
+
+    function formatIndiaPhone(rawPhone) {
+      const digits = String(rawPhone || "").replace(/\D/g, "");
+      if (digits.length === 10) return "91" + digits;
+      return digits;
+    }
+
+    function buildReminderText(member, camp) {
+      return (
+        `Hello ${member.name}, upcoming health camp details in Gubbi:\n` +
+        `Camp: ${camp.title}\n` +
+        `Date: ${camp.date} | Time: ${camp.time}\n` +
+        `Slot: ${member.slot || "09:30 AM – 11:00 AM"}\n` +
+        `Venue: ${camp.location}\n` +
+        `Token ID: ${member.tokenId}\n` +
+        `Register / Details: https://health5-five.vercel.app`
+      );
+    }
+
+    function getWhatsAppLink(member, camp) {
+      const phone = formatIndiaPhone(member.mobile);
+      const text = encodeURIComponent(buildReminderText(member, camp));
+      return `https://wa.me/${phone}?text=${text}`;
+    }
+
+    function selectCampForRegistration(campIndex) {
+      const regCampSelect = document.getElementById("reg-camp-select");
+      const reminderCampSelect = document.getElementById("reminder-camp-select");
+      regCampSelect.value = String(campIndex);
+      reminderCampSelect.value = String(campIndex);
+      renderMembers();
+      document.getElementById("register-form").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function renderCamps() {
+      const container = document.getElementById("camps-container");
+      const regSelect = document.getElementById("reg-camp-select");
+      const remSelect = document.getElementById("reminder-camp-select");
+
+      const prevReg = regSelect.value || "0";
+      const prevRem = remSelect.value || "0";
+
+      container.innerHTML = camps
+        .map(
+          (camp, idx) => `
+          <article class="camp-card">
+            <div>
+              <span class="camp-date">${camp.date}</span>
+              <h3>${camp.title}</h3>
+              <p class="camp-meta"><strong>Time:</strong> ${camp.time}</p>
+              <p class="camp-meta"><strong>Venue:</strong> ${camp.location}</p>
+              <p class="camp-meta"><strong>Services:</strong> ${camp.services.join(", ")}</p>
+            </div>
+            <button type="button" onclick="selectCampForRegistration(${idx})">
+              Register for This Camp
+            </button>
+          </article>
+        `
+        )
+        .join("");
+
+      const optionsHtml = camps
+        .map((c, idx) => `<option value="${idx}">${c.date} — ${c.title} (${c.location})</option>`)
+        .join("");
+
+      regSelect.innerHTML = optionsHtml;
+      remSelect.innerHTML = optionsHtml;
+
+      regSelect.value = camps[Number(prevReg)] ? prevReg : "0";
+      remSelect.value = camps[Number(prevRem)] ? prevRem : "0";
+    }
+
+    function markSent(index) {
+      if (members[index]) {
+        members[index].sent = true;
+        saveState();
+        renderMembers();
+      }
+    }
+
+    function renderMembers() {
+      const listEl = document.getElementById("reminder-members-list");
+      const countEl = document.getElementById("member-count");
+      const remSelect = document.getElementById("reminder-camp-select");
+      const selectedCamp = camps[Number(remSelect.value || 0)] || camps[0];
+
+      countEl.textContent = String(members.length);
+
+      listEl.innerHTML = members
+        .map(
+          (m, idx) => `
+          <div class="member-row">
+            <div>
+              <strong>${m.name}</strong> (${m.tokenId})
+              ${m.sent ? '<span class="badge-sent">WhatsApp Opened</span>' : ""}
+              <span class="member-sub">Mobile: ${m.mobile} | Slot: ${m.slot || "09:30 AM – 11:00 AM"}</span>
+            </div>
+            <a
+              class="wa-btn"
+              href="${getWhatsAppLink(m, selectedCamp)}"
+              target="_blank"
+              rel="noopener noreferrer"
+              onclick="markSent(${idx})"
+            >
+              Send WhatsApp
+            </a>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    document.getElementById("add-camp-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("new-camp-title").value.trim();
+      const date = document.getElementById("new-camp-date").value;
+      const time = document.getElementById("new-camp-time").value.trim();
+      const location = document.getElementById("new-camp-location").value.trim();
+      const services = document
+        .getElementById("new-camp-services")
+        .value.split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      if (!title || !date || !location) return;
+
+      const newCamp = {
+        id: "HC-GUBBI-" + String(200 + camps.length + 1),
+        title,
+        date,
+        time,
+        location,
+        services: services.length ? services : ["General Checkup"]
+      };
+
+      camps.unshift(newCamp);
+      saveState();
+      renderCamps();
+      document.getElementById("reminder-camp-select").value = "0";
+      document.getElementById("reg-camp-select").value = "0";
+      renderMembers();
+      e.target.reset();
+      document.getElementById("new-camp-date").value = "2026-12-03";
+      document.getElementById("new-camp-time").value = "09:30 AM – 01:30 PM";
+      document.getElementById("new-camp-services").value = "BP Check, Blood Sugar, General Consultation";
+    });
+
+    document.getElementById("register-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const camp = camps[Number(document.getElementById("reg-camp-select").value || 0)];
+      const name = document.getElementById("reg-name").value.trim();
+      const mobile = document.getElementById("reg-mobile").value.replace(/\D/g, "").slice(0, 10);
+      const slot = document.getElementById("reg-slot").value;
+
+      if (!name || mobile.length < 10) return;
+
+      const tokenId = "HCS-" + String(Math.floor(10000 + Math.random() * 90000));
+      const newEntry = { tokenId, name, mobile, slot, sent: false };
+
+      members.unshift(newEntry);
+      saveState();
+      renderMembers();
+
+      const confirmBox = document.getElementById("token-confirmation");
+      confirmBox.style.display = "block";
+      confirmBox.innerHTML =
+        `<strong>Registered Successfully!</strong><br>` +
+        `Name: <strong>${name}</strong> | Token ID: <strong>${tokenId}</strong><br>` +
+        `Camp: ${camp.title} (${camp.date}) | Slot: ${slot}`;
+
+      e.target.reset();
+    });
+
+    document.getElementById("reminder-camp-select").addEventListener("change", renderMembers);
+
+    document.getElementById("copy-all-reminders-btn").addEventListener("click", async () => {
+      const selectedCamp = camps[Number(document.getElementById("reminder-camp-select").value || 0)];
+      const allText = members
+        .map((m) => `${m.name} (${m.mobile}):\n${buildReminderText(m, selectedCamp)}`)
+        .join("\n\n---\n\n");
+
+      try {
+        await navigator.clipboard.writeText(allText);
+        const btn = document.getElementById("copy-all-reminders-btn");
+        btn.textContent = `Copied All ${members.length} Messages!`;
+        setTimeout(() => { btn.textContent = "Copy All Messages"; }, 2000);
+      } catch {
+        alert("Could not copy automatically—please copy manually.");
+      }
+    });
+
+    document.getElementById("reset-data-btn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_CAMPS_KEY);
+      localStorage.removeItem(STORAGE_MEMBERS_KEY);
+      camps = [...defaultCamps];
+      members = [...defaultMembers];
+      renderCamps();
+      renderMembers();
+      document.getElementById("token-confirmation").style.display = "none";
+    });
+
+    renderCamps();
+    renderMembers();
+  </script>
+</body>
+</html>
