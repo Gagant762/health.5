@@ -129,6 +129,34 @@
       display: block;
     }
 
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--teal-dark);
+      margin-top: 4px;
+    }
+
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -296,6 +324,18 @@
       cursor: pointer;
     }
 
+    .btn-remove {
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: #b91c1c;
+      border-radius: 7px;
+      padding: 6px 10px;
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
     .form-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -332,6 +372,40 @@
       display: none;
     }
 
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 700;
+    }
+
+    .token-pill {
+      display: inline-block;
+      background: #e6f4f1;
+      color: var(--teal-dark);
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
     .contacts-list {
       display: grid;
       gap: 10px;
@@ -354,10 +428,11 @@
       text-decoration: none;
       background: #16a34a;
       color: #ffffff;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 600;
-      padding: 8px 12px;
+      padding: 7px 11px;
       border-radius: 8px;
+      display: inline-block;
     }
 
     .wa-link:hover {
@@ -376,17 +451,73 @@
     </div>
 
     <nav class="nav-tabs" aria-label="Primary Navigation">
-      <button type="button" class="nav-btn active" data-view="camps-view">Upcoming Camps</button>
+      <button type="button" class="nav-btn active" data-view="dashboard-view">Dashboard</button>
+      <button type="button" class="nav-btn" data-view="camps-view">Upcoming Camps</button>
       <button type="button" class="nav-btn" data-view="register-view">Register Patient / Donor</button>
       <button type="button" class="nav-btn" data-view="admin-view">Admin &amp; WhatsApp Logs</button>
     </nav>
 
-    <div class="status-pill">WhatsApp Reminders Ready</div>
+    <div class="status-pill">https://health5-five.vercel.app/</div>
   </header>
 
   <main class="container">
+    <!-- VIEW 0: DASHBOARD (REGISTERED PATIENTS + UPCOMING CAMP DETAILS) -->
+    <section id="dashboard-view" class="view active">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Registered Patients / Donors</div>
+          <div class="stat-value" id="dash-reg-count">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Upcoming Camps</div>
+          <div class="stat-value" id="dash-upcoming-count">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Gubbi Contact Persons</div>
+          <div class="stat-value" id="dash-contacts-count">18</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="camps-header-row">
+          <div>
+            <h2>Registered Patients &amp; Donors</h2>
+            <p class="muted">Patients and donors who registered through the website with their selected upcoming camp details</p>
+          </div>
+          <button type="button" class="btn-dark" onclick="switchView('register-view')">+ New Registration</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Token ID</th>
+                <th>Patient / Donor</th>
+                <th>Mobile</th>
+                <th>Upcoming Camp Details</th>
+                <th>Slot</th>
+                <th>Registered At</th>
+                <th>Reminder</th>
+              </tr>
+            </thead>
+            <tbody id="dash-registrations-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="camps-header-row">
+          <div>
+            <h2>Upcoming Camp Details</h2>
+            <p class="muted">Scheduled camps starting December 3, 2026 — click Register to enroll a patient</p>
+          </div>
+          <button type="button" class="pill-btn active" onclick="switchView('admin-view')">+ Add Upcoming Camp</button>
+        </div>
+        <div id="dash-upcoming-camps-grid" class="camps-grid" style="margin-top: 16px;"></div>
+      </div>
+    </section>
+
     <!-- VIEW 1: UPCOMING & PAST CAMPS -->
-    <section id="camps-view" class="view active">
+    <section id="camps-view" class="view">
       <div class="card">
         <div class="camps-header-row">
           <div>
@@ -419,7 +550,7 @@
       <div id="past-camps-grid" class="camps-grid"></div>
     </section>
 
-    <!-- VIEW 2: REGISTER PATIENT / DONOR -->
+    <!-- VIEW 2: REGISTER PATIENT / DONOR + REGISTERED LIST -->
     <section id="register-view" class="view">
       <div class="card">
         <h2>Register for Upcoming Camp</h2>
@@ -446,6 +577,31 @@
           </div>
         </form>
         <div id="reg-output" class="notice"></div>
+      </div>
+
+      <div class="card">
+        <div class="camps-header-row">
+          <div>
+            <h2>Registered Patients &amp; Donors (<span id="reg-count">0</span>)</h2>
+            <p class="muted">Live list of registrations saved in this browser</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Token ID</th>
+                <th>Name</th>
+                <th>Mobile</th>
+                <th>Camp</th>
+                <th>Slot</th>
+                <th>Registered At</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="registrations-tbody"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -507,6 +663,7 @@
   <script>
     const CAMPS_KEY = "carereach_gubbi_camps_v2";
     const CONTACTS_KEY = "carereach_gubbi_contacts_v1";
+    const REGISTRATIONS_KEY = "carereach_gubbi_registrations_v1";
 
     const initialCamps = [
       {
@@ -577,7 +734,7 @@
         date: "2026-11-07",
         time: "09:30 AM – 01:30 PM",
         venue: "Primary Health Center, Nittur (Gubbi)",
-        services: ["Eye Checkup", "Cataract Screening", " Spectacle Guidance"]
+        services: ["Eye Checkup", "Cataract Screening", "Spectacle Guidance"]
       },
       {
         id: "HC-GUBBI-103",
@@ -614,11 +771,13 @@
 
     let camps = JSON.parse(localStorage.getItem(CAMPS_KEY)) || [...initialCamps];
     let contacts = JSON.parse(localStorage.getItem(CONTACTS_KEY)) || [...initialContacts];
+    let registrations = JSON.parse(localStorage.getItem(REGISTRATIONS_KEY)) || [];
     let activeFilter = "All";
 
     function saveAll() {
       localStorage.setItem(CAMPS_KEY, JSON.stringify(camps));
       localStorage.setItem(CONTACTS_KEY, JSON.stringify(contacts));
+      localStorage.setItem(REGISTRATIONS_KEY, JSON.stringify(registrations));
     }
 
     function switchView(viewId) {
@@ -732,6 +891,93 @@
       remSel.value = upcomingList[Number(prevRem)] ? prevRem : "0";
     }
 
+    function removeRegistration(index) {
+      registrations.splice(index, 1);
+      saveAll();
+      renderRegistrations();
+      renderDashboard();
+    }
+
+    function renderRegistrations() {
+      const tbody = document.getElementById("registrations-tbody");
+      document.getElementById("reg-count").textContent = String(registrations.length);
+
+      if (!registrations.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="muted">No registrations yet. Fill the form above to register a patient or donor.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = registrations
+        .map(
+          (r, idx) => `
+          <tr>
+            <td><span class="token-pill">${r.tokenId}</span></td>
+            <td><strong>${r.name}</strong></td>
+            <td>${r.mobile}</td>
+            <td>${r.campTitle} (${r.campDate}) — ${r.campVenue}</td>
+            <td>${r.slot}</td>
+            <td>${r.registeredAt}</td>
+            <td><button type="button" class="btn-remove" onclick="removeRegistration(${idx})">Remove</button></td>
+          </tr>
+        `
+        )
+        .join("");
+    }
+
+    function renderDashboard() {
+      const upcomingList = camps.filter((c) => c.status !== "past");
+      document.getElementById("dash-reg-count").textContent = String(registrations.length);
+      document.getElementById("dash-upcoming-count").textContent = String(upcomingList.length);
+      document.getElementById("dash-contacts-count").textContent = String(contacts.length);
+
+      const dashTbody = document.getElementById("dash-registrations-tbody");
+      if (!registrations.length) {
+        dashTbody.innerHTML = `<tr><td colspan="7" class="muted">No registered patients yet. Use <strong>+ New Registration</strong> to add one.</td></tr>`;
+      } else {
+        dashTbody.innerHTML = registrations
+          .map((r) => {
+            const campObj = {
+              title: r.campTitle,
+              date: r.campDate,
+              time: r.campTime || r.slot,
+              venue: r.campVenue
+            };
+            const msg = encodeURIComponent(
+              formatReminderMessage({ name: r.name, tokenId: r.tokenId }, campObj)
+            );
+            const phone = toIndiaWhatsAppNumber(r.mobile);
+            return `
+              <tr>
+                <td><span class="token-pill">${r.tokenId}</span></td>
+                <td><strong>${r.name}</strong></td>
+                <td>${r.mobile}</td>
+                <td>
+                  <strong>${r.campTitle}</strong><br>
+                  <span class="muted">${r.campDate} • ${r.campTime || r.slot} • ${r.campVenue}</span>
+                </td>
+                <td>${r.slot}</td>
+                <td>${r.registeredAt}</td>
+                <td>
+                  <a
+                    class="wa-link"
+                    href="https://wa.me/${phone}?text=${msg}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    WhatsApp
+                  </a>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+
+      document.getElementById("dash-upcoming-camps-grid").innerHTML =
+        upcomingList.map((c) => buildCampCardHtml(c, false)).join("") ||
+        `<p class="muted">No upcoming camps available.</p>`;
+    }
+
     function renderContacts() {
       const upcomingList = camps.filter((c) => c.status !== "past");
       const remSel = document.getElementById("reminder-camp");
@@ -806,11 +1052,12 @@
       document.getElementById("reminder-camp").value = "0";
       renderCampsGrid();
       renderContacts();
+      renderDashboard();
       e.target.reset();
       document.getElementById("new-date").value = "2026-12-03";
       document.getElementById("new-time").value = "09:30 AM – 01:30 PM";
       document.getElementById("new-services").value = "BP Check, Blood Sugar, General Checkup";
-      switchView("camps-view");
+      switchView("dashboard-view");
     });
 
     document.getElementById("register-form").addEventListener("submit", (e) => {
@@ -824,16 +1071,31 @@
       if (!name || mobile.length < 10 || !camp) return;
 
       const tokenId = "HCS-" + String(Math.floor(10000 + Math.random() * 90000));
+      const registeredAt = new Date().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+
+      registrations.unshift({
+        tokenId,
+        name,
+        mobile,
+        campTitle: camp.title,
+        campDate: camp.date,
+        campTime: camp.time,
+        campVenue: camp.venue,
+        slot,
+        registeredAt
+      });
       contacts.unshift({ tokenId, name, mobile, slot });
       saveAll();
+      renderRegistrations();
       renderContacts();
+      renderDashboard();
 
       const out = document.getElementById("reg-output");
       out.style.display = "block";
       out.innerHTML =
         `<strong>Registration Confirmed!</strong><br>` +
         `Name: <strong>${name}</strong> | Token ID: <strong>${tokenId}</strong><br>` +
-        `Camp: ${camp.title} (${camp.date}) | Slot: ${slot}`;
+        `Camp: ${camp.title} (${camp.date}) — ${camp.venue} | Slot: ${slot}`;
 
       e.target.reset();
     });
@@ -859,17 +1121,23 @@
     document.getElementById("reset-btn").addEventListener("click", () => {
       localStorage.removeItem(CAMPS_KEY);
       localStorage.removeItem(CONTACTS_KEY);
+      localStorage.removeItem(REGISTRATIONS_KEY);
       camps = [...initialCamps];
       contacts = [...initialContacts];
+      registrations = [];
       renderCampDropdowns();
       renderCampsGrid();
+      renderRegistrations();
       renderContacts();
+      renderDashboard();
       document.getElementById("reg-output").style.display = "none";
     });
 
     renderCampDropdowns();
     renderCampsGrid();
+    renderRegistrations();
     renderContacts();
+    renderDashboard();
   </script>
 </body>
 </html>
