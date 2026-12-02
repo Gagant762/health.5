@@ -373,14 +373,17 @@
     }
 
     .table-wrap {
+      width: 100%;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
       margin-top: 14px;
     }
 
     table {
       width: 100%;
+      min-width: 680px;
       border-collapse: collapse;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
 
     th,
@@ -388,6 +391,7 @@
       text-align: left;
       padding: 10px 12px;
       border-bottom: 1px solid var(--border);
+      vertical-align: top;
     }
 
     th {
@@ -404,6 +408,7 @@
       font-size: 0.8rem;
       padding: 2px 8px;
       border-radius: 999px;
+      white-space: nowrap;
     }
 
     .contacts-list {
@@ -433,6 +438,7 @@
       padding: 7px 11px;
       border-radius: 8px;
       display: inline-block;
+      white-space: nowrap;
     }
 
     .wa-link:hover {
@@ -461,7 +467,7 @@
   </header>
 
   <main class="container">
-    <!-- VIEW 0: DASHBOARD (REGISTERED PATIENTS + UPCOMING CAMP DETAILS) -->
+    <!-- VIEW 0: DASHBOARD -->
     <section id="dashboard-view" class="view active">
       <div class="stats-grid">
         <div class="stat-card">
@@ -482,9 +488,12 @@
         <div class="camps-header-row">
           <div>
             <h2>Registered Patients &amp; Donors</h2>
-            <p class="muted">Patients and donors who registered through the website with their selected upcoming camp details</p>
+            <p class="muted">Patients and donors who registered through the website with their age, gender, and upcoming camp details</p>
           </div>
-          <button type="button" class="btn-dark" onclick="switchView('register-view')">+ New Registration</button>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <button type="button" class="pill-btn" onclick="syncRegistrationsFromCloud()">Refresh Sync</button>
+            <button type="button" class="btn-dark" onclick="switchView('register-view')">+ New Registration</button>
+          </div>
         </div>
         <div class="table-wrap">
           <table>
@@ -492,6 +501,7 @@
               <tr>
                 <th>Token ID</th>
                 <th>Patient / Donor</th>
+                <th>Age / Gender</th>
                 <th>Mobile</th>
                 <th>Upcoming Camp Details</th>
                 <th>Slot</th>
@@ -554,13 +564,23 @@
     <section id="register-view" class="view">
       <div class="card">
         <h2>Register for Upcoming Camp</h2>
-        <p class="muted" style="margin-bottom: 14px;">Choose an upcoming camp and slot to generate a registration token.</p>
+        <p class="muted" style="margin-bottom: 14px;">Choose an upcoming camp, enter details, and pick a slot to generate a token.</p>
         <form id="register-form" class="form-grid">
           <label>Select Upcoming Camp
             <select id="reg-camp"></select>
           </label>
           <label>Full Name
             <input type="text" id="reg-name" placeholder="e.g., Shashi" required />
+          </label>
+          <label>Age (Years)
+            <input type="number" id="reg-age" min="1" max="120" placeholder="e.g., 28" required />
+          </label>
+          <label>Gender
+            <select id="reg-gender" required>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
           </label>
           <label>Mobile Number (10 digits)
             <input type="tel" id="reg-mobile" placeholder="e.g., 7795046085" required />
@@ -583,7 +603,7 @@
         <div class="camps-header-row">
           <div>
             <h2>Registered Patients &amp; Donors (<span id="reg-count">0</span>)</h2>
-            <p class="muted">Live list of registrations saved in this browser</p>
+            <p class="muted">Live list of registrations synced with Google Sheets and cached locally</p>
           </div>
         </div>
         <div class="table-wrap">
@@ -592,6 +612,7 @@
               <tr>
                 <th>Token ID</th>
                 <th>Name</th>
+                <th>Age / Gender</th>
                 <th>Mobile</th>
                 <th>Camp</th>
                 <th>Slot</th>
@@ -661,9 +682,10 @@
   </main>
 
   <script>
+    const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbxuS7hkFkjoBs8JjhrO1ccQbPpkA8H86Hda5kQQ0DhUhhP-o_CSgv-T-dWjgf3ax0AjsQ/exec";
     const CAMPS_KEY = "carereach_gubbi_camps_v2";
     const CONTACTS_KEY = "carereach_gubbi_contacts_v1";
-    const REGISTRATIONS_KEY = "carereach_gubbi_registrations_v1";
+    const REGISTRATIONS_KEY = "carereach_gubbi_registrations_v2";
 
     const initialCamps = [
       {
@@ -774,10 +796,44 @@
     let registrations = JSON.parse(localStorage.getItem(REGISTRATIONS_KEY)) || [];
     let activeFilter = "All";
 
+    function hasCloudApi() {
+      return Boolean(SHEET_API_URL && !SHEET_API_URL.startsWith("PASTE_YOUR_"));
+    }
+
     function saveAll() {
       localStorage.setItem(CAMPS_KEY, JSON.stringify(camps));
       localStorage.setItem(CONTACTS_KEY, JSON.stringify(contacts));
       localStorage.setItem(REGISTRATIONS_KEY, JSON.stringify(registrations));
+    }
+
+    async function syncRegistrationsFromCloud() {
+      if (!hasCloudApi()) return;
+      try {
+        const res = await fetch(SHEET_API_URL, { cache: "no-store" });
+        const data = await res.json();
+        if (Array.isArray(data.registrations)) {
+          registrations = data.registrations;
+          saveAll();
+          renderRegistrations();
+          renderDashboard();
+        }
+      } catch {
+        // Keep cached local data if offline
+      }
+    }
+
+    async function pushRegistrationToCloud(entry) {
+      if (!hasCloudApi()) return;
+      try {
+        await fetch(SHEET_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(entry)
+        });
+        await syncRegistrationsFromCloud();
+      } catch {
+        // Entry remains saved locally
+      }
     }
 
     function switchView(viewId) {
@@ -786,6 +842,9 @@
         b.classList.toggle("active", b.dataset.view === viewId);
       });
       document.getElementById(viewId).classList.add("active");
+      if (viewId === "dashboard-view" || viewId === "register-view") {
+        syncRegistrationsFromCloud();
+      }
     }
 
     document.querySelectorAll(".nav-btn").forEach((btn) => {
@@ -891,6 +950,12 @@
       remSel.value = upcomingList[Number(prevRem)] ? prevRem : "0";
     }
 
+    function formatAgeGender(r) {
+      const agePart = r.age ? `${r.age} yrs` : "—";
+      const genderPart = r.gender || "—";
+      return `${agePart} / ${genderPart}`;
+    }
+
     function removeRegistration(index) {
       registrations.splice(index, 1);
       saveAll();
@@ -903,7 +968,7 @@
       document.getElementById("reg-count").textContent = String(registrations.length);
 
       if (!registrations.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="muted">No registrations yet. Fill the form above to register a patient or donor.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="muted">No registrations yet. Fill the form above to register a patient or donor.</td></tr>`;
         return;
       }
 
@@ -913,6 +978,7 @@
           <tr>
             <td><span class="token-pill">${r.tokenId}</span></td>
             <td><strong>${r.name}</strong></td>
+            <td>${formatAgeGender(r)}</td>
             <td>${r.mobile}</td>
             <td>${r.campTitle} (${r.campDate}) — ${r.campVenue}</td>
             <td>${r.slot}</td>
@@ -932,7 +998,7 @@
 
       const dashTbody = document.getElementById("dash-registrations-tbody");
       if (!registrations.length) {
-        dashTbody.innerHTML = `<tr><td colspan="7" class="muted">No registered patients yet. Use <strong>+ New Registration</strong> to add one.</td></tr>`;
+        dashTbody.innerHTML = `<tr><td colspan="8" class="muted">No registered patients yet. Use <strong>+ New Registration</strong> to add one.</td></tr>`;
       } else {
         dashTbody.innerHTML = registrations
           .map((r) => {
@@ -950,10 +1016,11 @@
               <tr>
                 <td><span class="token-pill">${r.tokenId}</span></td>
                 <td><strong>${r.name}</strong></td>
+                <td>${formatAgeGender(r)}</td>
                 <td>${r.mobile}</td>
                 <td>
                   <strong>${r.campTitle}</strong><br>
-                  <span class="muted">${r.campDate} • ${r.campTime || r.slot} • ${r.campVenue}</span>
+                  <span class="muted">${r.campDate} • ${r.campVenue}</span>
                 </td>
                 <td>${r.slot}</td>
                 <td>${r.registeredAt}</td>
@@ -1060,22 +1127,26 @@
       switchView("dashboard-view");
     });
 
-    document.getElementById("register-form").addEventListener("submit", (e) => {
+    document.getElementById("register-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const upcomingList = camps.filter((c) => c.status !== "past");
       const camp = upcomingList[Number(document.getElementById("reg-camp").value || 0)] || upcomingList[0];
       const name = document.getElementById("reg-name").value.trim();
+      const age = Number(document.getElementById("reg-age").value);
+      const gender = document.getElementById("reg-gender").value;
       const mobile = document.getElementById("reg-mobile").value.replace(/\D/g, "").slice(0, 10);
       const slot = document.getElementById("reg-slot").value;
 
-      if (!name || mobile.length < 10 || !camp) return;
+      if (!name || !age || age < 1 || !gender || mobile.length < 10 || !camp) return;
 
       const tokenId = "HCS-" + String(Math.floor(10000 + Math.random() * 90000));
       const registeredAt = new Date().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
 
-      registrations.unshift({
+      const newEntry = {
         tokenId,
         name,
+        age,
+        gender,
         mobile,
         campTitle: camp.title,
         campDate: camp.date,
@@ -1083,18 +1154,21 @@
         campVenue: camp.venue,
         slot,
         registeredAt
-      });
+      };
+
+      registrations.unshift(newEntry);
       contacts.unshift({ tokenId, name, mobile, slot });
       saveAll();
       renderRegistrations();
       renderContacts();
       renderDashboard();
+      await pushRegistrationToCloud(newEntry);
 
       const out = document.getElementById("reg-output");
       out.style.display = "block";
       out.innerHTML =
         `<strong>Registration Confirmed!</strong><br>` +
-        `Name: <strong>${name}</strong> | Token ID: <strong>${tokenId}</strong><br>` +
+        `Name: <strong>${name}</strong> (${age} yrs, ${gender}) | Token ID: <strong>${tokenId}</strong><br>` +
         `Camp: ${camp.title} (${camp.date}) — ${camp.venue} | Slot: ${slot}`;
 
       e.target.reset();
@@ -1138,6 +1212,8 @@
     renderRegistrations();
     renderContacts();
     renderDashboard();
+    syncRegistrationsFromCloud();
+    setInterval(syncRegistrationsFromCloud, 15000);
   </script>
 </body>
 </html>
