@@ -296,18 +296,6 @@
       cursor: pointer;
     }
 
-    .btn-remove {
-      border: 1px solid #fecaca;
-      background: #fef2f2;
-      color: #b91c1c;
-      border-radius: 7px;
-      padding: 6px 10px;
-      font: inherit;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
     .form-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -342,40 +330,6 @@
       color: #065f46;
       font-size: 0.9rem;
       display: none;
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-      margin-top: 14px;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.9rem;
-    }
-
-    th,
-    td {
-      text-align: left;
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    th {
-      background: #f8fafc;
-      color: #334155;
-      font-weight: 700;
-    }
-
-    .token-pill {
-      display: inline-block;
-      background: #e6f4f1;
-      color: var(--teal-dark);
-      font-weight: 700;
-      font-size: 0.8rem;
-      padding: 2px 8px;
-      border-radius: 999px;
     }
 
     .contacts-list {
@@ -465,7 +419,7 @@
       <div id="past-camps-grid" class="camps-grid"></div>
     </section>
 
-    <!-- VIEW 2: REGISTER PATIENT / DONOR + REGISTERED LIST -->
+    <!-- VIEW 2: REGISTER PATIENT / DONOR -->
     <section id="register-view" class="view">
       <div class="card">
         <h2>Register for Upcoming Camp</h2>
@@ -492,31 +446,6 @@
           </div>
         </form>
         <div id="reg-output" class="notice"></div>
-      </div>
-
-      <div class="card">
-        <div class="camps-header-row">
-          <div>
-            <h2>Registered Patients &amp; Donors (<span id="reg-count">0</span>)</h2>
-            <p class="muted">Live list of registrations saved in this browser</p>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Token ID</th>
-                <th>Name</th>
-                <th>Mobile</th>
-                <th>Camp</th>
-                <th>Slot</th>
-                <th>Registered At</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody id="registrations-tbody"></tbody>
-          </table>
-        </div>
       </div>
     </section>
 
@@ -578,7 +507,6 @@
   <script>
     const CAMPS_KEY = "carereach_gubbi_camps_v2";
     const CONTACTS_KEY = "carereach_gubbi_contacts_v1";
-    const REGISTRATIONS_KEY = "carereach_gubbi_registrations_v1";
 
     const initialCamps = [
       {
@@ -649,7 +577,7 @@
         date: "2026-11-07",
         time: "09:30 AM – 01:30 PM",
         venue: "Primary Health Center, Nittur (Gubbi)",
-        services: ["Eye Checkup", "Cataract Screening", "Spectacle Guidance"]
+        services: ["Eye Checkup", "Cataract Screening", " Spectacle Guidance"]
       },
       {
         id: "HC-GUBBI-103",
@@ -670,4 +598,278 @@
       { tokenId: "HCS-104", name: "Eshwar", mobile: "8296588827", slot: "09:30 AM – 11:00 AM" },
       { tokenId: "HCS-105", name: "Nishanth", mobile: "8217359107", slot: "09:30 AM – 11:00 AM" },
       { tokenId: "HCS-106", name: "Ayesha Banu", mobile: "8861559218", slot: "09:30 AM – 11:00 AM" },
-      { tokenId: "HCS-107", name: "Deepika", mobile: "7795861443", slot: "09:30 AM –
+      { tokenId: "HCS-107", name: "Deepika", mobile: "7795861443", slot: "09:30 AM – 11:00 AM" },
+      { tokenId: "HCS-108", name: "Ranjitha", mobile: "9964699601", slot: "09:30 AM – 11:00 AM" },
+      { tokenId: "HCS-109", name: "Varsha", mobile: "8549885709", slot: "11:00 AM – 01:30 PM" },
+      { tokenId: "HCS-110", name: "Jevan", mobile: "9148912698", slot: "11:00 AM – 01:30 PM" },
+      { tokenId: "HCS-111", name: "Pavan", mobile: "9035511764", slot: "11:00 AM – 01:30 PM" },
+      { tokenId: "HCS-112", name: "Rahul", mobile: "8904783462", slot: "11:00 AM – 01:30 PM" },
+      { tokenId: "HCS-113", name: "Rishikesh", mobile: "8183849205", slot: "11:00 AM – 01:30 PM" },
+      { tokenId: "HCS-114", name: "Danesh", mobile: "8792548801", slot: "11:00 AM – 01:30 PM" },
+      { tokenId: "HCS-115", name: "Kaishish", mobile: "8951702575", slot: "11:00 AM – 01:30 PM" },
+      { tokenId: "HCS-116", name: "Bharam Gowd", mobile: "7676286667", slot: "11:00 AM – 01:30 PM" },
+      { tokenId: "HCS-117", name: "Sunil Sir", mobile: "9986643657", slot: "09:30 AM – 11:00 AM" },
+      { tokenId: "HCS-118", name: "Deepika Mam", mobile: "9535501501", slot: "09:30 AM – 11:00 AM" }
+    ];
+
+    let camps = JSON.parse(localStorage.getItem(CAMPS_KEY)) || [...initialCamps];
+    let contacts = JSON.parse(localStorage.getItem(CONTACTS_KEY)) || [...initialContacts];
+    let activeFilter = "All";
+
+    function saveAll() {
+      localStorage.setItem(CAMPS_KEY, JSON.stringify(camps));
+      localStorage.setItem(CONTACTS_KEY, JSON.stringify(contacts));
+    }
+
+    function switchView(viewId) {
+      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.view === viewId);
+      });
+      document.getElementById(viewId).classList.add("active");
+    }
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchView(btn.dataset.view));
+    });
+
+    function toIndiaWhatsAppNumber(num) {
+      const digits = String(num || "").replace(/\D/g, "");
+      return digits.length === 10 ? "91" + digits : digits;
+    }
+
+    function formatReminderMessage(person, camp) {
+      return (
+        `Hello ${person.name}, upcoming health camp details in Gubbi:\n` +
+        `Camp: ${camp.title}\n` +
+        `Date: ${camp.date}\n` +
+        `Slot: ${camp.time}\n` +
+        `Venue: ${camp.venue}\n` +
+        `Token ID: ${person.tokenId}\n` +
+        `Portal: https://health5-five.vercel.app/`
+      );
+    }
+
+    function selectCampAndRegister(campId) {
+      const upcomingList = camps.filter((c) => c.status !== "past");
+      const idx = upcomingList.findIndex((c) => c.id === campId);
+      if (idx >= 0) {
+        document.getElementById("reg-camp").value = String(idx);
+      }
+      switchView("register-view");
+    }
+
+    function buildCampCardHtml(camp, isPast) {
+      return `
+        <article class="camp-card ${isPast ? "past-camp" : ""}">
+          <div>
+            <span class="tag ${isPast ? "past" : ""}">${isPast ? "Completed" : camp.category} • ${camp.date}</span>
+            <h3>${camp.title}</h3>
+            <p class="camp-detail"><strong>Slot:</strong> ${camp.time}</p>
+            <p class="camp-detail"><strong>Venue:</strong> ${camp.venue}</p>
+            <p class="camp-detail"><strong>Services:</strong> ${camp.services.join(", ")}</p>
+          </div>
+          ${
+            isPast
+              ? `<button type="button" class="btn-disabled" disabled>Camp Completed</button>`
+              : `<button type="button" class="btn-primary" onclick="selectCampAndRegister('${camp.id}')">Select &amp; Register</button>`
+          }
+        </article>
+      `;
+    }
+
+    function renderCampsGrid() {
+      const query = document.getElementById("camp-search").value.trim().toLowerCase();
+      const upcomingGrid = document.getElementById("upcoming-camps-grid");
+      const pastGrid = document.getElementById("past-camps-grid");
+      const upcomingHeading = document.getElementById("upcoming-heading");
+      const pastHeading = document.getElementById("past-heading");
+
+      const matchesQuery = (camp) => {
+        const text = `${camp.title} ${camp.venue} ${camp.date} ${camp.services.join(" ")}`.toLowerCase();
+        return !query || text.includes(query);
+      };
+
+      const upcomingMatches = camps.filter((camp) => {
+        if (camp.status === "past") return false;
+        const catOk = activeFilter === "All" || activeFilter === "Past" || camp.category === activeFilter;
+        return catOk && matchesQuery(camp);
+      });
+
+      const pastMatches = camps.filter((camp) => camp.status === "past" && matchesQuery(camp));
+
+      const showUpcoming = activeFilter !== "Past";
+      const showPast = activeFilter === "All" || activeFilter === "Past";
+
+      upcomingHeading.style.display = showUpcoming ? "block" : "none";
+      upcomingGrid.style.display = showUpcoming ? "grid" : "none";
+      upcomingGrid.innerHTML =
+        upcomingMatches.map((c) => buildCampCardHtml(c, false)).join("") ||
+        `<p class="muted">No upcoming camps match your filter.</p>`;
+
+      pastHeading.style.display = showPast ? "block" : "none";
+      pastGrid.style.display = showPast ? "grid" : "none";
+      pastGrid.innerHTML =
+        pastMatches.map((c) => buildCampCardHtml(c, true)).join("") ||
+        `<p class="muted">No old camps match your search.</p>`;
+    }
+
+    function renderCampDropdowns() {
+      const upcomingList = camps.filter((c) => c.status !== "past");
+      const regSel = document.getElementById("reg-camp");
+      const remSel = document.getElementById("reminder-camp");
+      const prevReg = regSel.value || "0";
+      const prevRem = remSel.value || "0";
+
+      const opts = upcomingList
+        .map((c, idx) => `<option value="${idx}">${c.date} — ${c.title} (${c.venue})</option>`)
+        .join("");
+
+      regSel.innerHTML = opts;
+      remSel.innerHTML = opts;
+
+      regSel.value = upcomingList[Number(prevReg)] ? prevReg : "0";
+      remSel.value = upcomingList[Number(prevRem)] ? prevRem : "0";
+    }
+
+    function renderContacts() {
+      const upcomingList = camps.filter((c) => c.status !== "past");
+      const remSel = document.getElementById("reminder-camp");
+      const selectedCamp = upcomingList[Number(remSel.value || 0)] || upcomingList[0] || camps[0];
+      const list = document.getElementById("contacts-list");
+      document.getElementById("contact-count").textContent = String(contacts.length);
+
+      list.innerHTML = contacts
+        .map((person) => {
+          const phone = toIndiaWhatsAppNumber(person.mobile);
+          const msg = encodeURIComponent(formatReminderMessage(person, selectedCamp));
+          return `
+            <div class="contact-row">
+              <div>
+                <strong>${person.name}</strong> (${person.tokenId})
+                <div class="muted">Mobile: ${person.mobile} • Slot: ${person.slot}</div>
+              </div>
+              <a
+                class="wa-link"
+                href="https://wa.me/${phone}?text=${msg}"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Send WhatsApp
+              </a>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    document.querySelectorAll(".pill-btn[data-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeFilter = btn.dataset.filter;
+        document.querySelectorAll(".pill-btn[data-filter]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderCampsGrid();
+      });
+    });
+
+    document.getElementById("camp-search").addEventListener("input", renderCampsGrid);
+    document.getElementById("reminder-camp").addEventListener("change", renderContacts);
+
+    document.getElementById("add-camp-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("new-title").value.trim();
+      const category = document.getElementById("new-category").value;
+      const date = document.getElementById("new-date").value;
+      const time = document.getElementById("new-time").value.trim();
+      const venue = document.getElementById("new-venue").value.trim();
+      const services = document
+        .getElementById("new-services")
+        .value.split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      if (!title || !date || !venue) return;
+
+      camps.unshift({
+        id: "HC-GUBBI-" + String(200 + camps.length + 1),
+        status: "upcoming",
+        category,
+        title,
+        date,
+        time,
+        venue,
+        services: services.length ? services : ["General Checkup"]
+      });
+
+      saveAll();
+      renderCampDropdowns();
+      document.getElementById("reminder-camp").value = "0";
+      renderCampsGrid();
+      renderContacts();
+      e.target.reset();
+      document.getElementById("new-date").value = "2026-12-03";
+      document.getElementById("new-time").value = "09:30 AM – 01:30 PM";
+      document.getElementById("new-services").value = "BP Check, Blood Sugar, General Checkup";
+      switchView("camps-view");
+    });
+
+    document.getElementById("register-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const upcomingList = camps.filter((c) => c.status !== "past");
+      const camp = upcomingList[Number(document.getElementById("reg-camp").value || 0)] || upcomingList[0];
+      const name = document.getElementById("reg-name").value.trim();
+      const mobile = document.getElementById("reg-mobile").value.replace(/\D/g, "").slice(0, 10);
+      const slot = document.getElementById("reg-slot").value;
+
+      if (!name || mobile.length < 10 || !camp) return;
+
+      const tokenId = "HCS-" + String(Math.floor(10000 + Math.random() * 90000));
+      contacts.unshift({ tokenId, name, mobile, slot });
+      saveAll();
+      renderContacts();
+
+      const out = document.getElementById("reg-output");
+      out.style.display = "block";
+      out.innerHTML =
+        `<strong>Registration Confirmed!</strong><br>` +
+        `Name: <strong>${name}</strong> | Token ID: <strong>${tokenId}</strong><br>` +
+        `Camp: ${camp.title} (${camp.date}) | Slot: ${slot}`;
+
+      e.target.reset();
+    });
+
+    document.getElementById("copy-all-btn").addEventListener("click", async () => {
+      const upcomingList = camps.filter((c) => c.status !== "past");
+      const selectedCamp =
+        upcomingList[Number(document.getElementById("reminder-camp").value || 0)] || upcomingList[0];
+      const text = contacts
+        .map((c) => `${c.name} (${c.mobile}):\n${formatReminderMessage(c, selectedCamp)}`)
+        .join("\n\n---\n\n");
+
+      try {
+        await navigator.clipboard.writeText(text);
+        const btn = document.getElementById("copy-all-btn");
+        btn.textContent = `Copied ${contacts.length} Messages!`;
+        setTimeout(() => { btn.textContent = "Copy All Messages"; }, 2000);
+      } catch {
+        alert("Copy failed—please copy manually.");
+      }
+    });
+
+    document.getElementById("reset-btn").addEventListener("click", () => {
+      localStorage.removeItem(CAMPS_KEY);
+      localStorage.removeItem(CONTACTS_KEY);
+      camps = [...initialCamps];
+      contacts = [...initialContacts];
+      renderCampDropdowns();
+      renderCampsGrid();
+      renderContacts();
+      document.getElementById("reg-output").style.display = "none";
+    });
+
+    renderCampDropdowns();
+    renderCampsGrid();
+    renderContacts();
+  </script>
+</body>
+</html>
