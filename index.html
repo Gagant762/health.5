@@ -7,7 +7,7 @@
   <link
     rel="icon"
     type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230d9488'/%3E%3Cstop offset='100%25' stop-color='%230f172a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 50C32 50 13 37.8 13 23.5C13 17.7 17.7 13 23.5 13C27.2 13 30.4 14.9 32 17.8C33.6 14.9 36.8 13 40.5 13C46.3 13 51 17.7 51 23.5C51 37.8 32 50 32 50Z' fill='%23ffffff'/%3E%3Cpath d='M20 28H26.5L29.5 21.5L33.5 34.5L36.5 28H44' stroke='%23e11d48' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230e7c61'/%3E%3Cpath d='M32 50C32 50 13 37.8 13 23.5C13 17.7 17.7 13 23.5 13C27.2 13 30.4 14.9 32 17.8C33.6 14.9 36.8 13 40.5 13C46.3 13 51 17.7 51 23.5C51 37.8 32 50 32 50Z' fill='%23ffffff'/%3E%3Cpath d='M20 28H26.5L29.5 21.5L33.5 34.5L36.5 28H44' stroke='%23e11d48' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E"
   />
   <style>
     :root {
@@ -15,7 +15,6 @@
       --navy-soft: #1a2c42;
       --teal: #0e7c61;
       --teal-dark: #095c48;
-      --accent: #e11d48;
       --bg: #f1f5f9;
       --card: #ffffff;
       --text: #0f172a;
@@ -36,8 +35,7 @@
     }
 
     .topbar {
-      background: rgba(9, 22, 38, 0.96);
-      backdrop-filter: blur(10px);
+      background: #091626;
       color: #ffffff;
       padding: 0 20px;
       min-height: 66px;
@@ -106,7 +104,6 @@
       font-size: 0.88rem;
       font-weight: 500;
       cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease;
     }
 
     .nav-btn:hover {
@@ -234,7 +231,6 @@
       gap: 14px;
     }
 
-    .camps-header-row h1,
     .camps-header-row h2 {
       margin: 0 0 4px;
       font-size: 1.3rem;
@@ -515,26 +511,6 @@
     .wa-link:hover {
       background: #15803d;
     }
-
-    @media print {
-      .topbar,
-      .btn-dark,
-      .btn-remove,
-      .wa-link,
-      .pill-btn {
-        display: none !important;
-      }
-
-      body {
-        background: #ffffff;
-      }
-
-      .card,
-      .sdg-banner,
-      .stat-card {
-        box-shadow: none;
-      }
-    }
   </style>
 </head>
 <body>
@@ -800,9 +776,9 @@
 
   <script>
     const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbxuS7hkFkjoBs8JjhrO1ccQbPpkA8H86Hda5kQQ0DhUhhP-o_CSgv-T-dWjgf3ax0AjsQ/exec";
-    const CAMPS_KEY = "carereach_gubbi_camps_v2";
-    const CONTACTS_KEY = "carereach_gubbi_contacts_v1";
-    const REGISTRATIONS_KEY = "carereach_gubbi_registrations_v2";
+    const CAMPS_KEY = "carereach_gubbi_camps_v3";
+    const CONTACTS_KEY = "carereach_gubbi_contacts_v3";
+    const REGISTRATIONS_KEY = "carereach_gubbi_registrations_v3";
 
     const initialCamps = [
       {
@@ -908,9 +884,23 @@
       { tokenId: "HCS-118", name: "Deepika Mam", mobile: "9535501501", slot: "09:30 AM – 11:00 AM" }
     ];
 
-    let camps = JSON.parse(localStorage.getItem(CAMPS_KEY)) || [...initialCamps];
-    let contacts = JSON.parse(localStorage.getItem(CONTACTS_KEY)) || [...initialContacts];
-    let registrations = JSON.parse(localStorage.getItem(REGISTRATIONS_KEY)) || [];
+    function safeReadStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(fallback) && (!Array.isArray(parsed) || parsed.length === 0)) {
+          return fallback;
+        }
+        return parsed;
+      } catch {
+        return fallback;
+      }
+    }
+
+    let camps = safeReadStorage(CAMPS_KEY, initialCamps);
+    let contacts = safeReadStorage(CONTACTS_KEY, initialContacts);
+    let registrations = safeReadStorage(REGISTRATIONS_KEY, []);
     let activeFilter = "All";
 
     function hasCloudApi() {
@@ -918,24 +908,29 @@
     }
 
     function saveAll() {
-      localStorage.setItem(CAMPS_KEY, JSON.stringify(camps));
-      localStorage.setItem(CONTACTS_KEY, JSON.stringify(contacts));
-      localStorage.setItem(REGISTRATIONS_KEY, JSON.stringify(registrations));
+      try {
+        localStorage.setItem(CAMPS_KEY, JSON.stringify(camps));
+        localStorage.setItem(CONTACTS_KEY, JSON.stringify(contacts));
+        localStorage.setItem(REGISTRATIONS_KEY, JSON.stringify(registrations));
+      } catch {
+        // Ignore storage quota errors
+      }
     }
 
     async function syncRegistrationsFromCloud() {
       if (!hasCloudApi()) return;
       try {
         const res = await fetch(SHEET_API_URL, { cache: "no-store" });
+        if (!res.ok) return;
         const data = await res.json();
-        if (Array.isArray(data.registrations)) {
+        if (data && Array.isArray(data.registrations)) {
           registrations = data.registrations;
           saveAll();
           renderRegistrations();
           renderDashboard();
         }
       } catch {
-        // Keep cached local data if offline
+        // Keep cached local data if offline or CORS blocks
       }
     }
 
@@ -958,15 +953,12 @@
       document.querySelectorAll(".nav-btn").forEach((b) => {
         b.classList.toggle("active", b.dataset.view === viewId);
       });
-      document.getElementById(viewId).classList.add("active");
+      const target = document.getElementById(viewId);
+      if (target) target.classList.add("active");
       if (viewId === "dashboard-view" || viewId === "register-view") {
         syncRegistrationsFromCloud();
       }
     }
-
-    document.querySelectorAll(".nav-btn").forEach((btn) => {
-      btn.addEventListener("click", () => switchView(btn.dataset.view));
-    });
 
     function toIndiaWhatsAppNumber(num) {
       const digits = String(num || "").replace(/\D/g, "");
@@ -985,4 +977,409 @@
       );
     }
 
-    function selectCampAndRegister(camp
+    function selectCampAndRegister(campId) {
+      const upcomingList = camps.filter((c) => c.status !== "past");
+      const idx = upcomingList.findIndex((c) => c.id === campId);
+      const regSel = document.getElementById("reg-camp");
+      if (idx >= 0 && regSel) {
+        regSel.value = String(idx);
+      }
+      switchView("register-view");
+    }
+
+    function buildCampCardHtml(camp, isPast) {
+      const servicesText = Array.isArray(camp.services) ? camp.services.join(", ") : String(camp.services || "");
+      return `
+        <article class="camp-card ${isPast ? "past-camp" : ""}">
+          <div>
+            <span class="tag ${isPast ? "past" : ""}">${isPast ? "Completed" : camp.category} • ${camp.date}</span>
+            <h3>${camp.title}</h3>
+            <p class="camp-detail"><strong>Slot:</strong> ${camp.time}</p>
+            <p class="camp-detail"><strong>Venue:</strong> ${camp.venue}</p>
+            <p class="camp-detail"><strong>Services:</strong> ${servicesText}</p>
+          </div>
+          ${
+            isPast
+              ? `<button type="button" class="btn-disabled" disabled>Camp Completed</button>`
+              : `<button type="button" class="btn-primary" onclick="selectCampAndRegister('${camp.id}')">Select &amp; Register</button>`
+          }
+        </article>
+      `;
+    }
+
+    function renderCampsGrid() {
+      const searchEl = document.getElementById("camp-search");
+      const query = searchEl ? searchEl.value.trim().toLowerCase() : "";
+      const upcomingGrid = document.getElementById("upcoming-camps-grid");
+      const pastGrid = document.getElementById("past-camps-grid");
+      const upcomingHeading = document.getElementById("upcoming-heading");
+      const pastHeading = document.getElementById("past-heading");
+
+      const matchesQuery = (camp) => {
+        const svc = Array.isArray(camp.services) ? camp.services.join(" ") : "";
+        const text = `${camp.title} ${camp.venue} ${camp.date} ${svc}`.toLowerCase();
+        return !query || text.includes(query);
+      };
+
+      const upcomingMatches = camps.filter((camp) => {
+        if (camp.status === "past") return false;
+        const catOk = activeFilter === "All" || activeFilter === "Past" || camp.category === activeFilter;
+        return catOk && matchesQuery(camp);
+      });
+
+      const pastMatches = camps.filter((camp) => camp.status === "past" && matchesQuery(camp));
+
+      const showUpcoming = activeFilter !== "Past";
+      const showPast = activeFilter === "All" || activeFilter === "Past";
+
+      if (upcomingHeading) upcomingHeading.style.display = showUpcoming ? "block" : "none";
+      if (upcomingGrid) {
+        upcomingGrid.style.display = showUpcoming ? "grid" : "none";
+        upcomingGrid.innerHTML =
+          upcomingMatches.map((c) => buildCampCardHtml(c, false)).join("") ||
+          `<p class="muted">No upcoming camps match your filter.</p>`;
+      }
+
+      if (pastHeading) pastHeading.style.display = showPast ? "block" : "none";
+      if (pastGrid) {
+        pastGrid.style.display = showPast ? "grid" : "none";
+        pastGrid.innerHTML =
+          pastMatches.map((c) => buildCampCardHtml(c, true)).join("") ||
+          `<p class="muted">No old camps match your search.</p>`;
+      }
+    }
+
+    function renderCampDropdowns() {
+      const upcomingList = camps.filter((c) => c.status !== "past");
+      const regSel = document.getElementById("reg-camp");
+      const remSel = document.getElementById("reminder-camp");
+      if (!regSel || !remSel) return;
+
+      const prevReg = regSel.value || "0";
+      const prevRem = remSel.value || "0";
+
+      const opts = upcomingList
+        .map((c, idx) => `<option value="${idx}">${c.date} — ${c.title} (${c.venue})</option>`)
+        .join("");
+
+      regSel.innerHTML = opts;
+      remSel.innerHTML = opts;
+
+      regSel.value = upcomingList[Number(prevReg)] ? prevReg : "0";
+      remSel.value = upcomingList[Number(prevRem)] ? prevRem : "0";
+    }
+
+    function formatAgeGender(r) {
+      const agePart = r.age ? `${r.age} yrs` : "—";
+      const genderPart = r.gender || "—";
+      return `${agePart} / ${genderPart}`;
+    }
+
+    function removeRegistration(index) {
+      registrations.splice(index, 1);
+      saveAll();
+      renderRegistrations();
+      renderDashboard();
+    }
+
+    function renderRegistrations() {
+      const tbody = document.getElementById("registrations-tbody");
+      const countEl = document.getElementById("reg-count");
+      if (countEl) countEl.textContent = String(registrations.length);
+      if (!tbody) return;
+
+      if (!registrations.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="muted">No registrations yet. Fill the form above to register a patient or donor.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = registrations
+        .map(
+          (r, idx) => `
+          <tr>
+            <td><span class="token-pill">${r.tokenId}</span></td>
+            <td><strong>${r.name}</strong></td>
+            <td>${formatAgeGender(r)}</td>
+            <td>${r.mobile}</td>
+            <td>${r.campTitle} (${r.campDate}) — ${r.campVenue}</td>
+            <td>${r.slot}</td>
+            <td>${r.registeredAt}</td>
+            <td><button type="button" class="btn-remove" onclick="removeRegistration(${idx})">Remove</button></td>
+          </tr>
+        `
+        )
+        .join("");
+    }
+
+    function renderDashboard() {
+      const upcomingList = camps.filter((c) => c.status !== "past");
+      const regCountEl = document.getElementById("dash-reg-count");
+      const upCountEl = document.getElementById("dash-upcoming-count");
+      const conCountEl = document.getElementById("dash-contacts-count");
+      const dashTbody = document.getElementById("dash-registrations-tbody");
+      const dashCampsGrid = document.getElementById("dash-upcoming-camps-grid");
+
+      if (regCountEl) regCountEl.textContent = String(registrations.length);
+      if (upCountEl) upCountEl.textContent = String(upcomingList.length);
+      if (conCountEl) conCountEl.textContent = String(contacts.length);
+
+      if (dashTbody) {
+        if (!registrations.length) {
+          dashTbody.innerHTML = `<tr><td colspan="8" class="muted">No registered patients yet. Use <strong>+ New Registration</strong> to add one.</td></tr>`;
+        } else {
+          dashTbody.innerHTML = registrations
+            .map((r) => {
+              const campObj = {
+                title: r.campTitle,
+                date: r.campDate,
+                time: r.campTime || r.slot,
+                venue: r.campVenue
+              };
+              const msg = encodeURIComponent(
+                formatReminderMessage({ name: r.name, tokenId: r.tokenId }, campObj)
+              );
+              const phone = toIndiaWhatsAppNumber(r.mobile);
+              return `
+                <tr>
+                  <td><span class="token-pill">${r.tokenId}</span></td>
+                  <td><strong>${r.name}</strong></td>
+                  <td>${formatAgeGender(r)}</td>
+                  <td>${r.mobile}</td>
+                  <td>
+                    <strong>${r.campTitle}</strong><br>
+                    <span class="muted">${r.campDate} • ${r.campVenue}</span>
+                  </td>
+                  <td>${r.slot}</td>
+                  <td>${r.registeredAt}</td>
+                  <td>
+                    <a
+                      class="wa-link"
+                      href="https://wa.me/${phone}?text=${msg}"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      WhatsApp
+                    </a>
+                  </td>
+                </tr>
+              `;
+            })
+            .join("");
+        }
+      }
+
+      if (dashCampsGrid) {
+        dashCampsGrid.innerHTML =
+          upcomingList.map((c) => buildCampCardHtml(c, false)).join("") ||
+          `<p class="muted">No upcoming camps available.</p>`;
+      }
+    }
+
+    function renderContacts() {
+      const upcomingList = camps.filter((c) => c.status !== "past");
+      const remSel = document.getElementById("reminder-camp");
+      const selectedCamp =
+        (remSel && upcomingList[Number(remSel.value || 0)]) || upcomingList[0] || camps[0];
+      const list = document.getElementById("contacts-list");
+      const countEl = document.getElementById("contact-count");
+      if (countEl) countEl.textContent = String(contacts.length);
+      if (!list || !selectedCamp) return;
+
+      list.innerHTML = contacts
+        .map((person) => {
+          const phone = toIndiaWhatsAppNumber(person.mobile);
+          const msg = encodeURIComponent(formatReminderMessage(person, selectedCamp));
+          return `
+            <div class="contact-row">
+              <div>
+                <strong>${person.name}</strong> (${person.tokenId})
+                <div class="muted">Mobile: ${person.mobile} • Slot: ${person.slot}</div>
+              </div>
+              <a
+                class="wa-link"
+                href="https://wa.me/${phone}?text=${msg}"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Send WhatsApp
+              </a>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function initApp() {
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchView(btn.dataset.view));
+      });
+
+      document.querySelectorAll(".pill-btn[data-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeFilter = btn.dataset.filter;
+          document.querySelectorAll(".pill-btn[data-filter]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderCampsGrid();
+        });
+      });
+
+      const searchEl = document.getElementById("camp-search");
+      if (searchEl) searchEl.addEventListener("input", renderCampsGrid);
+
+      const remCampEl = document.getElementById("reminder-camp");
+      if (remCampEl) remCampEl.addEventListener("change", renderContacts);
+
+      const addCampForm = document.getElementById("add-camp-form");
+      if (addCampForm) {
+        addCampForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const title = document.getElementById("new-title").value.trim();
+          const category = document.getElementById("new-category").value;
+          const date = document.getElementById("new-date").value;
+          const time = document.getElementById("new-time").value.trim();
+          const venue = document.getElementById("new-venue").value.trim();
+          const services = document
+            .getElementById("new-services")
+            .value.split(",")
+            .map((s) => s.trim())
+            .filter(Boolean);
+
+          if (!title || !date || !venue) return;
+
+          camps.unshift({
+            id: "HC-GUBBI-" + String(200 + camps.length + 1),
+            status: "upcoming",
+            category,
+            title,
+            date,
+            time,
+            venue,
+            services: services.length ? services : ["General Checkup"]
+          });
+
+          saveAll();
+          renderCampDropdowns();
+          document.getElementById("reminder-camp").value = "0";
+          renderCampsGrid();
+          renderContacts();
+          renderDashboard();
+          e.target.reset();
+          document.getElementById("new-date").value = "2026-12-03";
+          document.getElementById("new-time").value = "09:30 AM – 01:30 PM";
+          document.getElementById("new-services").value = "BP Check, Blood Sugar, General Checkup";
+          switchView("dashboard-view");
+        });
+      }
+
+      const regForm = document.getElementById("register-form");
+      if (regForm) {
+        regForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const upcomingList = camps.filter((c) => c.status !== "past");
+          const camp = upcomingList[Number(document.getElementById("reg-camp").value || 0)] || upcomingList[0];
+          const name = document.getElementById("reg-name").value.trim();
+          const age = Number(document.getElementById("reg-age").value);
+          const gender = document.getElementById("reg-gender").value;
+          const mobile = document.getElementById("reg-mobile").value.replace(/\D/g, "").slice(0, 10);
+          const slot = document.getElementById("reg-slot").value;
+
+          if (!name || !age || age < 1 || !gender || mobile.length < 10 || !camp) return;
+
+          const tokenId = "HCS-" + String(Math.floor(10000 + Math.random() * 90000));
+          const registeredAt = new Date().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+
+          const newEntry = {
+            tokenId,
+            name,
+            age,
+            gender,
+            mobile,
+            campTitle: camp.title,
+            campDate: camp.date,
+            campTime: camp.time,
+            campVenue: camp.venue,
+            slot,
+            registeredAt
+          };
+
+          registrations.unshift(newEntry);
+          contacts.unshift({ tokenId, name, mobile, slot });
+          saveAll();
+          renderRegistrations();
+          renderContacts();
+          renderDashboard();
+          await pushRegistrationToCloud(newEntry);
+
+          const out = document.getElementById("reg-output");
+          if (out) {
+            out.style.display = "block";
+            out.innerHTML =
+              `<strong>Registration Confirmed!</strong><br>` +
+              `Name: <strong>${name}</strong> (${age} yrs, ${gender}) | Token ID: <strong>${tokenId}</strong><br>` +
+              `Camp: ${camp.title} (${camp.date}) — ${camp.venue} | Slot: ${slot}`;
+          }
+
+          e.target.reset();
+        });
+      }
+
+      const copyBtn = document.getElementById("copy-all-btn");
+      if (copyBtn) {
+        copyBtn.addEventListener("click", async () => {
+          const upcomingList = camps.filter((c) => c.status !== "past");
+          const selectedCamp =
+            upcomingList[Number(document.getElementById("reminder-camp").value || 0)] || upcomingList[0];
+          const text = contacts
+            .map((c) => `${c.name} (${c.mobile}):\n${formatReminderMessage(c, selectedCamp)}`)
+            .join("\n\n---\n\n");
+
+          try {
+            await navigator.clipboard.writeText(text);
+            copyBtn.textContent = `Copied ${contacts.length} Messages!`;
+            setTimeout(() => { copyBtn.textContent = "Copy All Messages"; }, 2000);
+          } catch {
+            alert("Copy failed—please copy manually.");
+          }
+        });
+      }
+
+      const resetBtn = document.getElementById("reset-btn");
+      if (resetBtn) {
+        resetBtn.addEventListener("click", () => {
+          try {
+            localStorage.removeItem(CAMPS_KEY);
+            localStorage.removeItem(CONTACTS_KEY);
+            localStorage.removeItem(REGISTRATIONS_KEY);
+          } catch {
+            // Ignore
+          }
+          camps = [...initialCamps];
+          contacts = [...initialContacts];
+          registrations = [];
+          renderCampDropdowns();
+          renderCampsGrid();
+          renderRegistrations();
+          renderContacts();
+          renderDashboard();
+          const out = document.getElementById("reg-output");
+          if (out) out.style.display = "none";
+        });
+      }
+
+      renderCampDropdowns();
+      renderCampsGrid();
+      renderRegistrations();
+      renderContacts();
+      renderDashboard();
+      syncRegistrationsFromCloud();
+      setInterval(syncRegistrationsFromCloud, 15000);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
