@@ -611,7 +611,7 @@
         <div class="camps-header-row">
           <div>
             <h2>Upcoming Camp Details</h2>
-            <p class="muted">Scheduled camps starting December 3, 2026 — click Register to enroll a patient</p>
+            <p class="muted">Active upcoming camps across this week and next week — past-date camps automatically move to Completed / Overed Camps</p>
           </div>
           <button type="button" class="pill-btn active" onclick="switchView('admin-view')">+ Add Upcoming Camp</button>
         </div>
@@ -625,7 +625,7 @@
         <div class="camps-header-row">
           <div>
             <h2>Health &amp; Blood Donation Camps</h2>
-            <p class="muted">Upcoming camps starting December 3, 2026 and completed past camps across Gubbi &amp; Tumakuru</p>
+            <p class="muted">Active upcoming camps and completed (overed) camps across Gubbi &amp; Tumakuru</p>
           </div>
           <input
             type="search"
@@ -642,14 +642,14 @@
           <button type="button" class="pill-btn" data-filter="Preventive">Preventive</button>
           <button type="button" class="pill-btn" data-filter="Eye Care">Eye Care</button>
           <button type="button" class="pill-btn" data-filter="Community">Community</button>
-          <button type="button" class="pill-btn" data-filter="Past">Old / Past Camps</button>
+          <button type="button" class="pill-btn" data-filter="Past">Old / Overed Camps</button>
         </div>
       </div>
 
       <h2 id="upcoming-heading" class="section-subheading">Upcoming Camps</h2>
       <div id="upcoming-camps-grid" class="camps-grid"></div>
 
-      <h2 id="past-heading" class="section-subheading">Old / Completed Camps</h2>
+      <h2 id="past-heading" class="section-subheading">Old / Completed (Overed) Camps</h2>
       <div id="past-camps-grid" class="camps-grid"></div>
     </section>
 
@@ -657,7 +657,7 @@
     <section id="register-view" class="view">
       <div class="card">
         <h2>Register for Upcoming Camp</h2>
-        <p class="muted" style="margin-bottom: 14px;">Choose an upcoming camp, enter details, and pick a slot to generate a token.</p>
+        <p class="muted" style="margin-bottom: 14px;">Choose an active upcoming camp, enter details, and pick a slot to generate a token.</p>
         <form id="register-form" class="form-grid">
           <label>Select Upcoming Camp
             <select id="reg-camp"></select>
@@ -736,7 +736,7 @@
             </select>
           </label>
           <label>Date
-            <input type="date" id="new-date" value="2026-12-03" required />
+            <input type="date" id="new-date" value="2026-12-18" required />
           </label>
           <label>Slot / Timing
             <input type="text" id="new-time" value="09:30 AM – 01:30 PM" required />
@@ -776,20 +776,20 @@
 
   <script>
     const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbxuS7hkFkjoBs8JjhrO1ccQbPpkA8H86Hda5kQQ0DhUhhP-o_CSgv-T-dWjgf3ax0AjsQ/exec";
-    const CAMPS_KEY = "carereach_gubbi_camps_v3";
-    const CONTACTS_KEY = "carereach_gubbi_contacts_v3";
-    const REGISTRATIONS_KEY = "carereach_gubbi_registrations_v3";
+    const CAMPS_KEY = "carereach_gubbi_camps_v4";
+    const CONTACTS_KEY = "carereach_gubbi_contacts_v4";
+    const REGISTRATIONS_KEY = "carereach_gubbi_registrations_v4";
 
     const initialCamps = [
       {
-        id: "HC-GUBBI-201",
+        id: "HC-GUBBI-206",
         status: "upcoming",
         category: "Screening",
-        title: "Disability & Rehabilitation Screening Camp",
-        date: "2026-12-03",
+        title: "Blood Donation & Hemoglobin Drive",
+        date: "2026-12-11",
         time: "09:30 AM – 01:30 PM",
-        venue: "Taluk Health Center, Gubbi",
-        services: ["General Screening", "Physiotherapy Check", "BP & Sugar"]
+        venue: "CIT Campus Auditorium, Gubbi",
+        services: ["Voluntary Blood Donation", "Hemoglobin Check", "BP & Pulse"]
       },
       {
         id: "HC-GUBBI-202",
@@ -800,6 +800,46 @@
         time: "09:30 AM – 01:30 PM",
         venue: "Government Hospital, Gubbi",
         services: ["BP Check", "Blood Sugar", "General Consultation"]
+      },
+      {
+        id: "HC-GUBBI-207",
+        status: "upcoming",
+        category: "Preventive",
+        title: "Child & Adolescent Nutrition Screening Camp",
+        date: "2026-12-13",
+        time: "09:30 AM – 01:00 PM",
+        venue: "Anganwadi & School Hall, Gubbi Town",
+        services: ["Growth & Nutrition Check", "Anemia Screening", "Pediatric Advice"]
+      },
+      {
+        id: "HC-GUBBI-208",
+        status: "upcoming",
+        category: "Preventive",
+        title: "Diabetes, Thyroid & BP Screening Camp",
+        date: "2026-12-15",
+        time: "09:30 AM – 01:30 PM",
+        venue: "Primary Health Center, Nittur (Gubbi)",
+        services: ["Fasting & Random Sugar", "Thyroid & BP Check", "Lifestyle Counseling"]
+      },
+      {
+        id: "HC-GUBBI-209",
+        status: "upcoming",
+        category: "Screening",
+        title: "Dental & Oral Hygiene Camp",
+        date: "2026-12-17",
+        time: "10:00 AM – 02:00 PM",
+        venue: "Taluk Health Center, Gubbi",
+        services: ["Dental Checkup", "Oral Hygiene Screening", "Gum Care Guidance"]
+      },
+      {
+        id: "HC-GUBBI-210",
+        status: "upcoming",
+        category: "Community",
+        title: "Rural Mobile Health & ECG Checkup Camp",
+        date: "2026-12-19",
+        time: "09:30 AM – 01:30 PM",
+        venue: "Government School Campus, Chelur (Gubbi)",
+        services: ["ECG & Heart Rate Check", "BP & Sugar", "General Physician"]
       },
       {
         id: "HC-GUBBI-203",
@@ -830,6 +870,16 @@
         time: "09:30 AM – 01:30 PM",
         venue: "Government School Campus, Chelur (Gubbi)",
         services: ["Skin & General Checkup", "BP & Sugar", "Health Counseling"]
+      },
+      {
+        id: "HC-GUBBI-201",
+        status: "past",
+        category: "Screening",
+        title: "Disability & Rehabilitation Screening Camp",
+        date: "2026-12-03",
+        time: "09:30 AM – 01:30 PM",
+        venue: "Taluk Health Center, Gubbi",
+        services: ["General Screening", "Physiotherapy Check", "BP & Sugar"]
       },
       {
         id: "HC-GUBBI-101",
@@ -883,6 +933,26 @@
       { tokenId: "HCS-117", name: "Sunil Sir", mobile: "9986643657", slot: "09:30 AM – 11:00 AM" },
       { tokenId: "HCS-118", name: "Deepika Mam", mobile: "9535501501", slot: "09:30 AM – 11:00 AM" }
     ];
+
+    function getTodayISO() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, "0");
+      const day = String(now.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function isCampCompleted(camp) {
+      if (!camp) return true;
+      if (camp.status === "past") return true;
+      const campDateStr = String(camp.date || "").slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(campDateStr)) return false;
+      return campDateStr < getTodayISO();
+    }
+
+    function getActiveUpcomingCamps() {
+      return camps.filter((c) => !isCampCompleted(c));
+    }
 
     function safeReadStorage(key, fallback) {
       try {
@@ -958,6 +1028,12 @@
       if (viewId === "dashboard-view" || viewId === "register-view") {
         syncRegistrationsFromCloud();
       }
+      if (viewId === "camps-view" || viewId === "dashboard-view") {
+        renderCampDropdowns();
+        renderCampsGrid();
+        renderContacts();
+        renderDashboard();
+      }
     }
 
     function toIndiaWhatsAppNumber(num) {
@@ -978,7 +1054,10 @@
     }
 
     function selectCampAndRegister(campId) {
-      const upcomingList = camps.filter((c) => c.status !== "past");
+      const targetCamp = camps.find((c) => c.id === campId);
+      if (!targetCamp || isCampCompleted(targetCamp)) return;
+
+      const upcomingList = getActiveUpcomingCamps();
       const idx = upcomingList.findIndex((c) => c.id === campId);
       const regSel = document.getElementById("reg-camp");
       if (idx >= 0 && regSel) {
@@ -992,7 +1071,7 @@
       return `
         <article class="camp-card ${isPast ? "past-camp" : ""}">
           <div>
-            <span class="tag ${isPast ? "past" : ""}">${isPast ? "Completed" : camp.category} • ${camp.date}</span>
+            <span class="tag ${isPast ? "past" : ""}">${isPast ? "Completed (Over)" : camp.category} • ${camp.date}</span>
             <h3>${camp.title}</h3>
             <p class="camp-detail"><strong>Slot:</strong> ${camp.time}</p>
             <p class="camp-detail"><strong>Venue:</strong> ${camp.venue}</p>
@@ -1022,12 +1101,12 @@
       };
 
       const upcomingMatches = camps.filter((camp) => {
-        if (camp.status === "past") return false;
+        if (isCampCompleted(camp)) return false;
         const catOk = activeFilter === "All" || activeFilter === "Past" || camp.category === activeFilter;
         return catOk && matchesQuery(camp);
       });
 
-      const pastMatches = camps.filter((camp) => camp.status === "past" && matchesQuery(camp));
+      const pastMatches = camps.filter((camp) => isCampCompleted(camp) && matchesQuery(camp));
 
       const showUpcoming = activeFilter !== "Past";
       const showPast = activeFilter === "All" || activeFilter === "Past";
@@ -1037,7 +1116,7 @@
         upcomingGrid.style.display = showUpcoming ? "grid" : "none";
         upcomingGrid.innerHTML =
           upcomingMatches.map((c) => buildCampCardHtml(c, false)).join("") ||
-          `<p class="muted">No upcoming camps match your filter.</p>`;
+          `<p class="muted">No active upcoming camps match your filter.</p>`;
       }
 
       if (pastHeading) pastHeading.style.display = showPast ? "block" : "none";
@@ -1045,18 +1124,25 @@
         pastGrid.style.display = showPast ? "grid" : "none";
         pastGrid.innerHTML =
           pastMatches.map((c) => buildCampCardHtml(c, true)).join("") ||
-          `<p class="muted">No old camps match your search.</p>`;
+          `<p class="muted">No completed camps match your search.</p>`;
       }
     }
 
     function renderCampDropdowns() {
-      const upcomingList = camps.filter((c) => c.status !== "past");
+      const upcomingList = getActiveUpcomingCamps();
       const regSel = document.getElementById("reg-camp");
       const remSel = document.getElementById("reminder-camp");
       if (!regSel || !remSel) return;
 
       const prevReg = regSel.value || "0";
       const prevRem = remSel.value || "0";
+
+      if (!upcomingList.length) {
+        const emptyOpt = `<option value="">No active upcoming camps available</option>`;
+        regSel.innerHTML = emptyOpt;
+        remSel.innerHTML = emptyOpt;
+        return;
+      }
 
       const opts = upcomingList
         .map((c, idx) => `<option value="${idx}">${c.date} — ${c.title} (${c.venue})</option>`)
@@ -1112,7 +1198,7 @@
     }
 
     function renderDashboard() {
-      const upcomingList = camps.filter((c) => c.status !== "past");
+      const upcomingList = getActiveUpcomingCamps();
       const regCountEl = document.getElementById("dash-reg-count");
       const upCountEl = document.getElementById("dash-upcoming-count");
       const conCountEl = document.getElementById("dash-contacts-count");
@@ -1171,12 +1257,12 @@
       if (dashCampsGrid) {
         dashCampsGrid.innerHTML =
           upcomingList.map((c) => buildCampCardHtml(c, false)).join("") ||
-          `<p class="muted">No upcoming camps available.</p>`;
+          `<p class="muted">All scheduled camps have concluded. Add a new camp in Admin &amp; WhatsApp Logs.</p>`;
       }
     }
 
     function renderContacts() {
-      const upcomingList = camps.filter((c) => c.status !== "past");
+      const upcomingList = getActiveUpcomingCamps();
       const remSel = document.getElementById("reminder-camp");
       const selectedCamp =
         (remSel && upcomingList[Number(remSel.value || 0)]) || upcomingList[0] || camps[0];
@@ -1246,9 +1332,11 @@
 
           if (!title || !date || !venue) return;
 
+          const computedStatus = date < getTodayISO() ? "past" : "upcoming";
+
           camps.unshift({
             id: "HC-GUBBI-" + String(200 + camps.length + 1),
-            status: "upcoming",
+            status: computedStatus,
             category,
             title,
             date,
@@ -1264,7 +1352,7 @@
           renderContacts();
           renderDashboard();
           e.target.reset();
-          document.getElementById("new-date").value = "2026-12-03";
+          document.getElementById("new-date").value = "2026-12-18";
           document.getElementById("new-time").value = "09:30 AM – 01:30 PM";
           document.getElementById("new-services").value = "BP Check, Blood Sugar, General Checkup";
           switchView("dashboard-view");
@@ -1275,7 +1363,9 @@
       if (regForm) {
         regForm.addEventListener("submit", async (e) => {
           e.preventDefault();
-          const upcomingList = camps.filter((c) => c.status !== "past");
+          const upcomingList = getActiveUpcomingCamps();
+          if (!upcomingList.length) return;
+
           const camp = upcomingList[Number(document.getElementById("reg-camp").value || 0)] || upcomingList[0];
           const name = document.getElementById("reg-name").value.trim();
           const age = Number(document.getElementById("reg-age").value);
@@ -1326,9 +1416,9 @@
       const copyBtn = document.getElementById("copy-all-btn");
       if (copyBtn) {
         copyBtn.addEventListener("click", async () => {
-          const upcomingList = camps.filter((c) => c.status !== "past");
+          const upcomingList = getActiveUpcomingCamps();
           const selectedCamp =
-            upcomingList[Number(document.getElementById("reminder-camp").value || 0)] || upcomingList[0];
+            upcomingList[Number(document.getElementById("reminder-camp").value || 0)] || upcomingList[0] || camps[0];
           const text = contacts
             .map((c) => `${c.name} (${c.mobile}):\n${formatReminderMessage(c, selectedCamp)}`)
             .join("\n\n---\n\n");
@@ -1372,7 +1462,12 @@
       renderContacts();
       renderDashboard();
       syncRegistrationsFromCloud();
-      setInterval(syncRegistrationsFromCloud, 15000);
+      setInterval(() => {
+        syncRegistrationsFromCloud();
+        renderCampDropdowns();
+        renderCampsGrid();
+        renderDashboard();
+      }, 15000);
     }
 
     if (document.readyState === "loading") {
