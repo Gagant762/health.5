@@ -4,11 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CareReach — CIT Gubbi Health &amp; Blood Donation Portal</title>
-  <link
-    rel="icon"
-    type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230e7c61'/%3E%3Cpath d='M32 50C32 50 13 37.8 13 23.5C13 17.7 17.7 13 23.5 13C27.2 13 30.4 14.9 32 17.8C33.6 14.9 36.8 13 40.5 13C46.3 13 51 17.7 51 23.5C51 37.8 32 50 32 50Z' fill='%23ffffff'/%3E%3Cpath d='M20 28H26.5L29.5 21.5L33.5 34.5L36.5 28H44' stroke='%23e11d48' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E"
-  />
   <style>
     :root {
       --navy: #091626;
@@ -35,7 +30,7 @@
     }
 
     .topbar {
-      background: #091626;
+      background: var(--navy);
       color: #ffffff;
       padding: 0 20px;
       min-height: 66px;
@@ -60,7 +55,7 @@
       width: 42px;
       height: 42px;
       border-radius: 12px;
-      background: linear-gradient(135deg, #0e7c61 0%, #e11d48 135%);
+      background: linear-gradient(135deg, var(--teal) 0%, #e11d48 135%);
       color: #ffffff;
       display: grid;
       place-items: center;
@@ -77,7 +72,6 @@
       font-weight: 700;
       font-size: 1.1rem;
       line-height: 1.15;
-      letter-spacing: -0.015em;
     }
 
     .brand-sub {
@@ -151,7 +145,6 @@
     .sdg-banner h1 {
       margin: 0 0 4px;
       font-size: 1.25rem;
-      letter-spacing: -0.01em;
     }
 
     .sdg-banner p {
@@ -174,7 +167,6 @@
       border-radius: 999px;
       font-size: 0.76rem;
       font-weight: 700;
-      letter-spacing: 0.03em;
     }
 
     .view {
@@ -556,11 +548,10 @@
       <div class="sdg-badges">
         <span class="sdg-chip">SDG 3: Good Health</span>
         <span class="sdg-chip">SDG 9: Digital Infra</span>
-        <span class="sdg-chip">CIT Gubbi • VTU</span>
+        <span class="sdg-chip">CIT Gubbi &bull; VTU</span>
       </div>
     </section>
 
-    <!-- VIEW 0: DASHBOARD -->
     <section id="dashboard-view" class="view active">
       <div class="stats-grid">
         <div class="stat-card">
@@ -611,7 +602,7 @@
         <div class="camps-header-row">
           <div>
             <h2>Upcoming Camp Details</h2>
-            <p class="muted">Active upcoming camps across this week and next week — past-date camps automatically move to Completed / Overed Camps</p>
+            <p class="muted">Active upcoming camps across this week and next week &mdash; past-date camps automatically move to Completed / Overed Camps</p>
           </div>
           <button type="button" class="pill-btn active" onclick="switchView('admin-view')">+ Add Upcoming Camp</button>
         </div>
@@ -619,7 +610,6 @@
       </div>
     </section>
 
-    <!-- VIEW 1: UPCOMING & PAST CAMPS -->
     <section id="camps-view" class="view">
       <div class="card">
         <div class="camps-header-row">
@@ -653,7 +643,6 @@
       <div id="past-camps-grid" class="camps-grid"></div>
     </section>
 
-    <!-- VIEW 2: REGISTER PATIENT / DONOR + REGISTERED LIST -->
     <section id="register-view" class="view">
       <div class="card">
         <h2>Register for Upcoming Camp</h2>
@@ -680,9 +669,9 @@
           </label>
           <label>Preferred Time Slot
             <select id="reg-slot">
-              <option value="09:30 AM – 11:00 AM">09:30 AM – 11:00 AM</option>
-              <option value="11:00 AM – 01:30 PM">11:00 AM – 01:30 PM</option>
-              <option value="01:00 PM – 02:30 PM">01:00 PM – 02:30 PM</option>
+              <option value="09:30 AM &ndash; 11:00 AM">09:30 AM &ndash; 11:00 AM</option>
+              <option value="11:00 AM &ndash; 01:30 PM">11:00 AM &ndash; 01:30 PM</option>
+              <option value="01:00 PM &ndash; 02:30 PM">01:00 PM &ndash; 02:30 PM</option>
             </select>
           </label>
           <div style="grid-column: 1 / -1;">
@@ -719,13 +708,12 @@
       </div>
     </section>
 
-    <!-- VIEW 3: ADMIN & WHATSAPP LOGS -->
     <section id="admin-view" class="view">
       <div class="card">
         <h2>Add Upcoming Camp</h2>
         <form id="add-camp-form" class="form-grid">
           <label>Camp Title
-            <input type="text" id="new-title" placeholder="e.g., General Health & Blood Camp" required />
+            <input type="text" id="new-title" placeholder="e.g., General Health &amp; Blood Camp" required />
           </label>
           <label>Category
             <select id="new-category">
@@ -739,7 +727,7 @@
             <input type="date" id="new-date" value="2026-12-18" required />
           </label>
           <label>Slot / Timing
-            <input type="text" id="new-time" value="09:30 AM – 01:30 PM" required />
+            <input type="text" id="new-time" value="09:30 AM &ndash; 01:30 PM" required />
           </label>
           <label>Venue
             <input type="text" id="new-venue" placeholder="e.g., Taluk Health Center, Gubbi" required />
@@ -787,7 +775,7 @@
         category: "Screening",
         title: "Blood Donation & Hemoglobin Drive",
         date: "2026-12-11",
-        time: "09:30 AM – 01:30 PM",
+        time: "09:30 AM - 01:30 PM",
         venue: "CIT Campus Auditorium, Gubbi",
         services: ["Voluntary Blood Donation", "Hemoglobin Check", "BP & Pulse"]
       },
@@ -797,7 +785,7 @@
         category: "Preventive",
         title: "Universal Health & Preventive Checkup Camp",
         date: "2026-12-12",
-        time: "09:30 AM – 01:30 PM",
+        time: "09:30 AM - 01:30 PM",
         venue: "Government Hospital, Gubbi",
         services: ["BP Check", "Blood Sugar", "General Consultation"]
       },
@@ -807,7 +795,7 @@
         category: "Preventive",
         title: "Child & Adolescent Nutrition Screening Camp",
         date: "2026-12-13",
-        time: "09:30 AM – 01:00 PM",
+        time: "09:30 AM - 01:00 PM",
         venue: "Anganwadi & School Hall, Gubbi Town",
         services: ["Growth & Nutrition Check", "Anemia Screening", "Pediatric Advice"]
       },
@@ -817,7 +805,7 @@
         category: "Preventive",
         title: "Diabetes, Thyroid & BP Screening Camp",
         date: "2026-12-15",
-        time: "09:30 AM – 01:30 PM",
+        time: "09:30 AM - 01:30 PM",
         venue: "Primary Health Center, Nittur (Gubbi)",
         services: ["Fasting & Random Sugar", "Thyroid & BP Check", "Lifestyle Counseling"]
       },
@@ -827,7 +815,7 @@
         category: "Screening",
         title: "Dental & Oral Hygiene Camp",
         date: "2026-12-17",
-        time: "10:00 AM – 02:00 PM",
+        time: "10:00 AM - 02:00 PM",
         venue: "Taluk Health Center, Gubbi",
         services: ["Dental Checkup", "Oral Hygiene Screening", "Gum Care Guidance"]
       },
@@ -837,7 +825,7 @@
         category: "Community",
         title: "Rural Mobile Health & ECG Checkup Camp",
         date: "2026-12-19",
-        time: "09:30 AM – 01:30 PM",
+        time: "09:30 AM - 01:30 PM",
         venue: "Government School Campus, Chelur (Gubbi)",
         services: ["ECG & Heart Rate Check", "BP & Sugar", "General Physician"]
       },
@@ -847,7 +835,7 @@
         category: "Preventive",
         title: "Women & Preventive Health Screening Camp",
         date: "2027-01-09",
-        time: "09:30 AM – 01:30 PM",
+        time: "09:30 AM - 01:30 PM",
         venue: "Primary Health Center, Nittur (Gubbi)",
         services: ["Preventive Screening", "Anemia & Sugar Check", "Doctor Consultation"]
       },
@@ -857,7 +845,7 @@
         category: "Eye Care",
         title: "Senior Citizen Eye & Chronic Care Camp",
         date: "2027-01-23",
-        time: "10:00 AM – 02:00 PM",
+        time: "10:00 AM - 02:00 PM",
         venue: "Community Hall, Gubbi Taluk",
         services: ["Vision Screening", "BP & Blood Sugar", "Medication Guidance"]
       },
@@ -867,7 +855,7 @@
         category: "Community",
         title: "Skin & Community Health Awareness Camp",
         date: "2027-01-30",
-        time: "09:30 AM – 01:30 PM",
+        time: "09:30 AM - 01:30 PM",
         venue: "Government School Campus, Chelur (Gubbi)",
         services: ["Skin & General Checkup", "BP & Sugar", "Health Counseling"]
       },
@@ -877,7 +865,7 @@
         category: "Screening",
         title: "Disability & Rehabilitation Screening Camp",
         date: "2026-12-03",
-        time: "09:30 AM – 01:30 PM",
+        time: "09:30 AM - 01:30 PM",
         venue: "Taluk Health Center, Gubbi",
         services: ["General Screening", "Physiotherapy Check", "BP & Sugar"]
       },
@@ -887,7 +875,7 @@
         category: "Screening",
         title: "CIT Campus Blood Donation & General Health Drive",
         date: "2026-10-18",
-        time: "10:00 AM – 02:00 PM",
+        time: "10:00 AM - 02:00 PM",
         venue: "CIT Campus, Gubbi, Tumakuru",
         services: ["Blood Donation", "BP & BMI Check", "General Consultation"]
       },
@@ -897,7 +885,7 @@
         category: "Eye Care",
         title: "Rural Vision & Cataract Screening Camp",
         date: "2026-11-07",
-        time: "09:30 AM – 01:30 PM",
+        time: "09:30 AM - 01:30 PM",
         venue: "Primary Health Center, Nittur (Gubbi)",
         services: ["Eye Checkup", "Cataract Screening", "Spectacle Guidance"]
       },
@@ -907,31 +895,31 @@
         category: "Preventive",
         title: "Gubbi Town Diabetes & Hypertension Camp",
         date: "2026-11-21",
-        time: "09:30 AM – 01:00 PM",
+        time: "09:30 AM - 01:00 PM",
         venue: "Community Health Center, Gubbi Town",
         services: ["Blood Sugar", "BP Screening", "Diet Counseling"]
       }
     ];
 
     const initialContacts = [
-      { tokenId: "HCS-101", name: "Shashi", mobile: "7795046085", slot: "09:30 AM – 11:00 AM" },
-      { tokenId: "HCS-102", name: "Jashwanth", mobile: "6363723106", slot: "09:30 AM – 11:00 AM" },
-      { tokenId: "HCS-103", name: "Huli Savkar", mobile: "8431045409", slot: "09:30 AM – 11:00 AM" },
-      { tokenId: "HCS-104", name: "Eshwar", mobile: "8296588827", slot: "09:30 AM – 11:00 AM" },
-      { tokenId: "HCS-105", name: "Nishanth", mobile: "8217359107", slot: "09:30 AM – 11:00 AM" },
-      { tokenId: "HCS-106", name: "Ayesha Banu", mobile: "8861559218", slot: "09:30 AM – 11:00 AM" },
-      { tokenId: "HCS-107", name: "Deepika", mobile: "7795861443", slot: "09:30 AM – 11:00 AM" },
-      { tokenId: "HCS-108", name: "Ranjitha", mobile: "9964699601", slot: "09:30 AM – 11:00 AM" },
-      { tokenId: "HCS-109", name: "Varsha", mobile: "8549885709", slot: "11:00 AM – 01:30 PM" },
-      { tokenId: "HCS-110", name: "Jevan", mobile: "9148912698", slot: "11:00 AM – 01:30 PM" },
-      { tokenId: "HCS-111", name: "Pavan", mobile: "9035511764", slot: "11:00 AM – 01:30 PM" },
-      { tokenId: "HCS-112", name: "Rahul", mobile: "8904783462", slot: "11:00 AM – 01:30 PM" },
-      { tokenId: "HCS-113", name: "Rishikesh", mobile: "8183849205", slot: "11:00 AM – 01:30 PM" },
-      { tokenId: "HCS-114", name: "Danesh", mobile: "8792548801", slot: "11:00 AM – 01:30 PM" },
-      { tokenId: "HCS-115", name: "Kaishish", mobile: "8951702575", slot: "11:00 AM – 01:30 PM" },
-      { tokenId: "HCS-116", name: "Bharam Gowd", mobile: "7676286667", slot: "11:00 AM – 01:30 PM" },
-      { tokenId: "HCS-117", name: "Sunil Sir", mobile: "9986643657", slot: "09:30 AM – 11:00 AM" },
-      { tokenId: "HCS-118", name: "Deepika Mam", mobile: "9535501501", slot: "09:30 AM – 11:00 AM" }
+      { tokenId: "HCS-101", name: "Shashi", mobile: "7795046085", slot: "09:30 AM - 11:00 AM" },
+      { tokenId: "HCS-102", name: "Jashwanth", mobile: "6363723106", slot: "09:30 AM - 11:00 AM" },
+      { tokenId: "HCS-103", name: "Huli Savkar", mobile: "8431045409", slot: "09:30 AM - 11:00 AM" },
+      { tokenId: "HCS-104", name: "Eshwar", mobile: "8296588827", slot: "09:30 AM - 11:00 AM" },
+      { tokenId: "HCS-105", name: "Nishanth", mobile: "8217359107", slot: "09:30 AM - 11:00 AM" },
+      { tokenId: "HCS-106", name: "Ayesha Banu", mobile: "8861559218", slot: "09:30 AM - 11:00 AM" },
+      { tokenId: "HCS-107", name: "Deepika", mobile: "7795861443", slot: "09:30 AM - 11:00 AM" },
+      { tokenId: "HCS-108", name: "Ranjitha", mobile: "9964699601", slot: "09:30 AM - 11:00 AM" },
+      { tokenId: "HCS-109", name: "Varsha", mobile: "8549885709", slot: "11:00 AM - 01:30 PM" },
+      { tokenId: "HCS-110", name: "Jevan", mobile: "9148912698", slot: "11:00 AM - 01:30 PM" },
+      { tokenId: "HCS-111", name: "Pavan", mobile: "9035511764", slot: "11:00 AM - 01:30 PM" },
+      { tokenId: "HCS-112", name: "Rahul", mobile: "8904783462", slot: "11:00 AM - 01:30 PM" },
+      { tokenId: "HCS-113", name: "Rishikesh", mobile: "8183849205", slot: "11:00 AM - 01:30 PM" },
+      { tokenId: "HCS-114", name: "Danesh", mobile: "8792548801", slot: "11:00 AM - 01:30 PM" },
+      { tokenId: "HCS-115", name: "Kaishish", mobile: "8951702575", slot: "11:00 AM - 01:30 PM" },
+      { tokenId: "HCS-116", name: "Bharam Gowd", mobile: "7676286667", slot: "11:00 AM - 01:30 PM" },
+      { tokenId: "HCS-117", name: "Sunil Sir", mobile: "9986643657", slot: "09:30 AM - 11:00 AM" },
+      { tokenId: "HCS-118", name: "Deepika Mam", mobile: "9535501501", slot: "09:30 AM - 11:00 AM" }
     ];
 
     function getTodayISO() {
@@ -1000,7 +988,7 @@
           renderDashboard();
         }
       } catch {
-        // Keep cached local data if offline or CORS blocks
+        // Keep cached local data if offline
       }
     }
 
@@ -1043,13 +1031,13 @@
 
     function formatReminderMessage(person, camp) {
       return (
-        `Hello ${person.name}, upcoming health camp details in Gubbi:\n` +
-        `Camp: ${camp.title}\n` +
-        `Date: ${camp.date}\n` +
-        `Slot: ${camp.time}\n` +
-        `Venue: ${camp.venue}\n` +
-        `Token ID: ${person.tokenId}\n` +
-        `Portal: https://health5-five.vercel.app/`
+        "Hello " + person.name + ", upcoming health camp details in Gubbi:\n" +
+        "Camp: " + camp.title + "\n" +
+        "Date: " + camp.date + "\n" +
+        "Slot: " + camp.time + "\n" +
+        "Venue: " + camp.venue + "\n" +
+        "Token ID: " + person.tokenId + "\n" +
+        "Portal: https://health5-five.vercel.app/"
       );
     }
 
@@ -1071,7 +1059,7 @@
       return `
         <article class="camp-card ${isPast ? "past-camp" : ""}">
           <div>
-            <span class="tag ${isPast ? "past" : ""}">${isPast ? "Completed (Over)" : camp.category} • ${camp.date}</span>
+            <span class="tag ${isPast ? "past" : ""}">${isPast ? "Completed (Over)" : camp.category} &bull; ${camp.date}</span>
             <h3>${camp.title}</h3>
             <p class="camp-detail"><strong>Slot:</strong> ${camp.time}</p>
             <p class="camp-detail"><strong>Venue:</strong> ${camp.venue}</p>
@@ -1145,7 +1133,7 @@
       }
 
       const opts = upcomingList
-        .map((c, idx) => `<option value="${idx}">${c.date} — ${c.title} (${c.venue})</option>`)
+        .map((c, idx) => `<option value="${idx}">${c.date} - ${c.title} (${c.venue})</option>`)
         .join("");
 
       regSel.innerHTML = opts;
@@ -1156,8 +1144,8 @@
     }
 
     function formatAgeGender(r) {
-      const agePart = r.age ? `${r.age} yrs` : "—";
-      const genderPart = r.gender || "—";
+      const agePart = r.age ? `${r.age} yrs` : "-";
+      const genderPart = r.gender || "-";
       return `${agePart} / ${genderPart}`;
     }
 
@@ -1187,7 +1175,7 @@
             <td><strong>${r.name}</strong></td>
             <td>${formatAgeGender(r)}</td>
             <td>${r.mobile}</td>
-            <td>${r.campTitle} (${r.campDate}) — ${r.campVenue}</td>
+            <td>${r.campTitle} (${r.campDate}) - ${r.campVenue}</td>
             <td>${r.slot}</td>
             <td>${r.registeredAt}</td>
             <td><button type="button" class="btn-remove" onclick="removeRegistration(${idx})">Remove</button></td>
@@ -1233,7 +1221,7 @@
                   <td>${r.mobile}</td>
                   <td>
                     <strong>${r.campTitle}</strong><br>
-                    <span class="muted">${r.campDate} • ${r.campVenue}</span>
+                    <span class="muted">${r.campDate} &bull; ${r.campVenue}</span>
                   </td>
                   <td>${r.slot}</td>
                   <td>${r.registeredAt}</td>
@@ -1279,7 +1267,7 @@
             <div class="contact-row">
               <div>
                 <strong>${person.name}</strong> (${person.tokenId})
-                <div class="muted">Mobile: ${person.mobile} • Slot: ${person.slot}</div>
+                <div class="muted">Mobile: ${person.mobile} &bull; Slot: ${person.slot}</div>
               </div>
               <a
                 class="wa-link"
@@ -1353,7 +1341,7 @@
           renderDashboard();
           e.target.reset();
           document.getElementById("new-date").value = "2026-12-18";
-          document.getElementById("new-time").value = "09:30 AM – 01:30 PM";
+          document.getElementById("new-time").value = "09:30 AM - 01:30 PM";
           document.getElementById("new-services").value = "BP Check, Blood Sugar, General Checkup";
           switchView("dashboard-view");
         });
@@ -1406,7 +1394,7 @@
             out.innerHTML =
               `<strong>Registration Confirmed!</strong><br>` +
               `Name: <strong>${name}</strong> (${age} yrs, ${gender}) | Token ID: <strong>${tokenId}</strong><br>` +
-              `Camp: ${camp.title} (${camp.date}) — ${camp.venue} | Slot: ${slot}`;
+              `Camp: ${camp.title} (${camp.date}) - ${camp.venue} | Slot: ${slot}`;
           }
 
           e.target.reset();
@@ -1428,7 +1416,7 @@
             copyBtn.textContent = `Copied ${contacts.length} Messages!`;
             setTimeout(() => { copyBtn.textContent = "Copy All Messages"; }, 2000);
           } catch {
-            alert("Copy failed—please copy manually.");
+            alert("Copy failed - please copy manually.");
           }
         });
       }
